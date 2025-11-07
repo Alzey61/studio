@@ -97,34 +97,44 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
       Icon: CircleDot,
     },
   ];
+  
+  const stopPropagation = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+  }
+  
+  const activeDefects = vehicle.defects.filter(d => !d.isResolved);
+
 
   return (
-    <Card className="flex flex-col overflow-hidden transition-all hover:shadow-lg hover:shadow-primary/20">
+    <Card className="flex h-full flex-col overflow-hidden transition-all hover:shadow-lg hover:shadow-primary/20">
       <CardHeader className="flex flex-row items-start justify-between bg-card">
         <div className="flex-1">
           <CardTitle className="text-xl font-bold">{vehicle.name}</CardTitle>
           <CardDescription>{vehicle.type}</CardDescription>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8">
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => onEdit(vehicle)}>
-              <Edit className="mr-2 h-4 w-4" />
-              <span>Bearbeiten</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => setIsDeleteDialogOpen(true)}
-              className="text-destructive"
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              <span>Löschen</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div onClick={stopPropagation}>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => onEdit(vehicle)}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  <span>Bearbeiten</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => setIsDeleteDialogOpen(true)}
+                  className="text-destructive"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  <span>Löschen</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
       </CardHeader>
       <CardContent className="p-0">
         <div className="relative aspect-video w-full">
@@ -158,16 +168,16 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
             })}
           </div>
         </div>
-        {vehicle.defects.length > 0 && (
+        {activeDefects.length > 0 && (
           <div className="border-t p-4">
             <h4 className="mb-2 flex items-center gap-2 font-semibold">
                 <AlertTriangle className="h-5 w-5 text-amber-400" />
                 Aktive Mängel
             </h4>
             <div className="flex flex-wrap gap-1">
-              {vehicle.defects.map((defect, index) => (
-                <Badge key={index} variant="secondary" className="font-normal">
-                  {defect}
+              {activeDefects.map((defect) => (
+                <Badge key={defect.id} variant="secondary" className="font-normal">
+                  {defect.description}
                 </Badge>
               ))}
             </div>
@@ -176,29 +186,31 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
       </CardContent>
       <CardFooter className="mt-auto flex justify-end p-4"></CardFooter>
 
-      <AlertDialog
-        open={isDeleteDialogOpen}
-        onOpenChange={setIsDeleteDialogOpen}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Sind Sie absolut sicher?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Diese Aktion kann nicht rückgängig gemacht werden. Dadurch wird das
-              Fahrzeug <span className="font-bold">{vehicle.name}</span> dauerhaft aus der Flotte entfernt.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => onDelete(vehicle.id)}
-            >
-              Löschen
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <div onClick={stopPropagation}>
+          <AlertDialog
+            open={isDeleteDialogOpen}
+            onOpenChange={setIsDeleteDialogOpen}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Sind Sie absolut sicher?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Diese Aktion kann nicht rückgängig gemacht werden. Dadurch wird das
+                  Fahrzeug <span className="font-bold">{vehicle.name}</span> dauerhaft aus der Flotte entfernt.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() => onDelete(vehicle.id)}
+                >
+                  Löschen
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
     </Card>
   );
 }

@@ -21,7 +21,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Popover,
   PopoverContent,
@@ -43,7 +42,6 @@ const formSchema = z.object({
   tuv: z.date({ required_error: "TÜV-Datum ist erforderlich." }),
   service: z.date({ required_error: "Service-Datum ist erforderlich." }),
   tires: z.date({ required_error: "Reifenwechseldatum ist erforderlich." }),
-  defects: z.string().optional(),
 });
 
 type VehicleFormProps = {
@@ -61,15 +59,10 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       tuv: vehicle ? parseISO(vehicle.tuv) : new Date(),
       service: vehicle ? parseISO(vehicle.service) : new Date(),
       tires: vehicle ? parseISO(vehicle.tires) : new Date(),
-      defects: vehicle?.defects.join(", ") || "",
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const defectArray = values.defects
-      ? values.defects.split(",").map((d) => d.trim()).filter(Boolean)
-      : [];
-
     const newVehicleData: Vehicle = {
       id: vehicle?.id || uuidv4(),
       name: values.name,
@@ -77,7 +70,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       tuv: values.tuv.toISOString(),
       service: values.service.toISOString(),
       tires: values.tires.toISOString(),
-      defects: defectArray,
+      defects: vehicle?.defects || [],
     };
     onSave(newVehicleData);
   }
@@ -243,21 +236,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
             </FormItem>
           )}
         />
-        
-        <FormField
-          control={form.control}
-          name="defects"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Mängel</FormLabel>
-              <FormControl>
-                <Textarea placeholder="Komma-getrennte Liste von Mängeln" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        
+                
         <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={onCancel}>
             Abbrechen

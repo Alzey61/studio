@@ -1,5 +1,6 @@
 import type { Vehicle } from './types';
 import { add } from 'date-fns';
+import { v4 as uuidv4 } from 'uuid';
 
 const now = new Date();
 
@@ -11,7 +12,9 @@ export const initialVehicles: Vehicle[] = [
     tuv: add(now, { days: 180 }).toISOString(),
     service: add(now, { days: 90 }).toISOString(),
     tires: add(now, { days: 25 }).toISOString(),
-    defects: ['Radio communication is intermittent'],
+    defects: [
+        { id: uuidv4(), description: 'Radio communication is intermittent', isResolved: false, createdAt: now.toISOString() }
+    ],
   },
   {
     id: 'nef-01',
@@ -29,7 +32,10 @@ export const initialVehicles: Vehicle[] = [
     tuv: add(now, { days: 20 }).toISOString(),
     service: add(now, { days: 45 }).toISOString(),
     tires: add(now, { days: 300 }).toISOString(),
-    defects: ['Side door squeaks loudly', 'AC is weak'],
+    defects: [
+        { id: uuidv4(), description: 'Side door squeaks loudly', isResolved: false, createdAt: now.toISOString() },
+        { id: uuidv4(), description: 'AC is weak', isResolved: true, createdAt: add(now, {days: -10}).toISOString(), resolvedAt: now.toISOString() }
+    ],
   },
     {
     id: 'nktw-01',

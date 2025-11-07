@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { PlusCircle, Siren } from "lucide-react";
 
 import type { Vehicle } from "@/lib/types";
@@ -8,6 +9,7 @@ import { initialVehicles } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { VehicleCard } from "@/components/vehicle-card";
 import { VehicleForm } from "@/components/vehicle-form";
+import { VehicleSummary } from "@/components/vehicle-summary";
 import {
   Dialog,
   DialogContent,
@@ -66,14 +68,16 @@ export default function Home() {
         </nav>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+        <VehicleSummary vehicles={vehicles} />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {vehicles.map((vehicle) => (
-            <VehicleCard
-              key={vehicle.id}
-              vehicle={vehicle}
-              onEdit={handleEditVehicle}
-              onDelete={handleDeleteVehicle}
-            />
+            <Link href={`/vehicles/${vehicle.id}`} key={vehicle.id} className="no-underline">
+                <VehicleCard
+                    vehicle={vehicle}
+                    onEdit={handleEditVehicle}
+                    onDelete={handleDeleteVehicle}
+                />
+            </Link>
           ))}
         </div>
       </main>
