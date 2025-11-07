@@ -1,6 +1,6 @@
 "use client";
 
-import { Truck, ShieldCheck, ShieldAlert } from "lucide-react";
+import { Truck, ShieldCheck, ShieldAlert, Car, Construction } from "lucide-react";
 import { type Vehicle } from "@/lib/types";
 import { type StatusFilter } from "@/app/page";
 import { isOperational } from "@/lib/utils";
@@ -25,6 +25,10 @@ export function VehicleSummary({ vehicles, activeFilter, onFilterChange }: Vehic
 
   const operationalPercentage = totalVehicles > 0 ? (operationalVehicles / totalVehicles) * 100 : 0;
   const nonOperationalPercentage = totalVehicles > 0 ? (nonOperationalVehicles / totalVehicles) * 100 : 0;
+  
+  const vehicleDefectsCount = vehicles.flatMap(v => v.defects).filter(d => !d.isResolved && d.category === 'vehicle').length;
+  const superstructureDefectsCount = vehicles.flatMap(v => v.defects).filter(d => !d.isResolved && d.category === 'superstructure').length;
+
 
   const summaryCards = [
     {
@@ -50,12 +54,26 @@ export function VehicleSummary({ vehicles, activeFilter, onFilterChange }: Vehic
       percentage: nonOperationalPercentage,
       iconColor: "text-destructive",
     },
+    {
+      title: "Mängel Fahrzeug",
+      value: vehicleDefectsCount,
+      Icon: Car,
+      filter: "vehicle-defects" as StatusFilter,
+      iconColor: "text-amber-500",
+    },
+    {
+      title: "Mängel Aufbau",
+      value: superstructureDefectsCount,
+      Icon: Construction,
+      filter: "superstructure-defects" as StatusFilter,
+      iconColor: "text-amber-500",
+    },
   ];
 
   return (
     <div>
       <h1 className="text-3xl font-bold mb-6">Flottenübersicht</h1>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
         {summaryCards.map((card) => (
           <Card
             key={card.title}
@@ -73,11 +91,15 @@ export function VehicleSummary({ vehicles, activeFilter, onFilterChange }: Vehic
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{card.value}</div>
-              {card.percentage !== undefined && (
+              {card.percentage !== undefined ? (
                 <p className="text-xs text-muted-foreground">
                   {card.percentage.toFixed(0)}% der Flotte
                 </p>
-              )}
+              ) : card.filter.includes('defects') ? (
+                 <p className="text-xs text-muted-foreground">
+                  Aktive Mängel
+                </p>
+              ) : null}
             </CardContent>
           </Card>
         ))}

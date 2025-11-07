@@ -20,7 +20,7 @@ import {
 import { isOperational } from "@/lib/utils";
 
 
-export type StatusFilter = "all" | "operational" | "non-operational";
+export type StatusFilter = "all" | "operational" | "non-operational" | "vehicle-defects" | "superstructure-defects";
 
 export default function Home() {
   const { vehicles, addVehicle, updateVehicle, deleteVehicle } = useVehicles();
@@ -61,9 +61,14 @@ export default function Home() {
     )
     .filter((vehicle) => {
       if (statusFilter === "all") return true;
-      const operational = isOperational(vehicle);
-      if (statusFilter === "operational") return operational;
-      if (statusFilter === "non-operational") return !operational;
+      if (statusFilter === "operational") return isOperational(vehicle);
+      if (statusFilter === "non-operational") return !isOperational(vehicle);
+      if (statusFilter === 'vehicle-defects') {
+        return vehicle.defects.some(d => !d.isResolved && d.category === 'vehicle');
+      }
+      if (statusFilter === 'superstructure-defects') {
+        return vehicle.defects.some(d => !d.isResolved && d.category === 'superstructure');
+      }
       return true;
     });
 
