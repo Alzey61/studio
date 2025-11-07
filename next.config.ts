@@ -36,7 +36,6 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  // This is the correct place for allowedDevOrigins
   experimental: {
     // allowedDevOrigins was here, but it's not an experimental feature anymore.
   },
