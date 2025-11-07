@@ -17,6 +17,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { isOperational } from "@/lib/utils";
+
+
+export type StatusFilter = "all" | "operational" | "non-operational";
 
 export default function Home() {
   const { vehicles, addVehicle, updateVehicle, deleteVehicle } = useVehicles();
@@ -25,6 +29,7 @@ export default function Home() {
   );
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [searchTerm, setSearchTerm] = React.useState("");
+  const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all");
 
   const handleAddVehicle = () => {
     setEditingVehicle(null);
@@ -50,9 +55,18 @@ export default function Home() {
     setEditingVehicle(null);
   };
 
-  const filteredVehicles = vehicles.filter((vehicle) =>
-    vehicle.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredVehicles = vehicles
+    .filter((vehicle) =>
+      vehicle.name.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .filter((vehicle) => {
+      if (statusFilter === "all") return true;
+      const operational = isOperational(vehicle);
+      if (statusFilter === "operational") return operational;
+      if (statusFilter === "non-operational") return !operational;
+      return true;
+    });
+
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -72,7 +86,11 @@ export default function Home() {
         </nav>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <VehicleSummary vehicles={vehicles} />
+        <VehicleSummary 
+          vehicles={vehicles} 
+          activeFilter={statusFilter}
+          onFilterChange={setStatusFilter}
+        />
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
