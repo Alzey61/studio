@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PlusCircle, Siren } from "lucide-react";
 
 import type { Vehicle } from "@/lib/types";
-import { initialVehicles } from "@/lib/data";
+import { useVehicles } from "@/context/vehicle-context";
 import { Button } from "@/components/ui/button";
 import { VehicleCard } from "@/components/vehicle-card";
 import { VehicleForm } from "@/components/vehicle-form";
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 
 export default function Home() {
-  const [vehicles, setVehicles] = React.useState<Vehicle[]>(initialVehicles);
+  const { vehicles, addVehicle, updateVehicle, deleteVehicle } = useVehicles();
   const [editingVehicle, setEditingVehicle] = React.useState<Vehicle | null>(
     null
   );
@@ -35,16 +35,14 @@ export default function Home() {
   };
 
   const handleDeleteVehicle = (vehicleId: string) => {
-    setVehicles((prev) => prev.filter((v) => v.id !== vehicleId));
+    deleteVehicle(vehicleId);
   };
 
   const handleSaveVehicle = (vehicleData: Vehicle) => {
     if (editingVehicle) {
-      setVehicles((prev) =>
-        prev.map((v) => (v.id === vehicleData.id ? vehicleData : v))
-      );
+      updateVehicle(vehicleData.id, vehicleData);
     } else {
-      setVehicles((prev) => [...prev, vehicleData]);
+      addVehicle(vehicleData);
     }
     setIsFormOpen(false);
     setEditingVehicle(null);

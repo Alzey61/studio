@@ -8,7 +8,7 @@ import { de } from 'date-fns/locale';
 import { v4 as uuidv4 } from "uuid";
 import { Wrench, Cog, CircleDot, AlertTriangle, CheckCircle, Trash2 } from "lucide-react";
 
-import { initialVehicles } from "@/lib/data";
+import { useVehicles } from "@/context/vehicle-context";
 import { type Vehicle, type Defect } from "@/lib/types";
 import placeholderData from "@/lib/placeholder-images.json";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DefectForm } from "@/components/defect-form";
@@ -28,7 +27,6 @@ import { DefectForm } from "@/components/defect-form";
 
 const getStatusDetails = (dateString: string) => {
   const date = parseISO(dateString);
-  const now = new Date();
   if (isPast(date)) {
     return {
       label: "Überfällig",
@@ -43,22 +41,18 @@ const getStatusDetails = (dateString: string) => {
   };
 };
 
-export default function VehicleDetailPage({
-  params: serverParams,
-}: {
-  params: { id: string };
-}) {
+export default function VehicleDetailPage() {
   const params = useParams();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   
-  const [vehicle, setVehicle] = React.useState<Vehicle | undefined>(
-    initialVehicles.find((v) => v.id === id)
-  );
+  const { vehicles, updateVehicle } = useVehicles();
+  const vehicle = vehicles.find((v) => v.id === id);
   
   const reactId = React.useId();
 
   if (!vehicle) {
-    notFound();
+    // Let the not-found boundary handle it
+    return notFound();
   }
   
   const handleAddDefect = (description: string) => {
@@ -68,21 +62,22 @@ export default function VehicleDetailPage({
         isResolved: false,
         createdAt: new Date().toISOString()
     };
-    setVehicle(prev => prev ? {...prev, defects: [newDefect, ...prev.defects]} : undefined);
+    const updatedVehicle = { ...vehicle, defects: [newDefect, ...vehicle.defects]};
+    updateVehicle(vehicle.id, updatedVehicle);
   }
 
   const handleToggleDefect = (defectId: string) => {
-    setVehicle(prev => prev ? {
-        ...prev,
-        defects: prev.defects.map(d => d.id === defectId ? {...d, isResolved: !d.isResolved, resolvedAt: !d.isResolved ? new Date().toISOString() : undefined} : d)
-    } : undefined);
+    const updatedDefects = vehicle.defects.map(d => 
+        d.id === defectId 
+        ? {...d, isResolved: !d.isResolved, resolvedAt: !d.isResolved ? new Date().toISOString() : undefined} 
+        : d
+    );
+    updateVehicle(vehicle.id, {...vehicle, defects: updatedDefects});
   }
 
   const handleDeleteDefect = (defectId: string) => {
-    setVehicle(prev => prev ? {
-        ...prev,
-        defects: prev.defects.filter(d => d.id !== defectId)
-    } : undefined);
+    const updatedDefects = vehicle.defects.filter(d => d.id !== defectId);
+    updateVehicle(vehicle.id, {...vehicle, defects: updatedDefects});
   }
 
 

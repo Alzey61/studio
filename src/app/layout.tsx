@@ -2,7 +2,8 @@ import type {Metadata} from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import { Toaster } from "@/components/ui/toaster"
+import { Toaster } from "@/components/ui/toaster";
+import { VehicleProvider } from '@/context/vehicle-context';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -24,8 +25,10 @@ export default function RootLayout({
           inter.variable
         )}
       >
-        {children}
-        <Toaster />
+        <VehicleProvider>
+          {children}
+          <Toaster />
+        </VehicleProvider>
       </body>
     </html>
   );
