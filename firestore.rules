@@ -7,7 +7,8 @@ service cloud.firestore {
     }
 
     match /vehicles/{vehicleId} {
-      allow read, write: if isSignedIn();
+      // Allow read, create, update, and delete for any signed-in user.
+      allow read, create, update, delete: if isSignedIn();
     }
   }
 }
