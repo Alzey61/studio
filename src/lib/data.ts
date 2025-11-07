@@ -13,7 +13,7 @@ export const initialVehicles: Vehicle[] = [
     service: add(now, { days: 90 }).toISOString(),
     tires: add(now, { days: 25 }).toISOString(),
     defects: [
-        { id: 'def-rtw-01-1', description: 'Radio communication is intermittent', isResolved: false, createdAt: now.toISOString(), category: 'vehicle' }
+        { id: 'def-rtw-01-1', description: 'Radio communication is intermittent', isResolved: false, createdAt: now.toISOString(), category: 'vehicle', severity: 'erheblich' }
     ],
   },
   {
@@ -35,8 +35,8 @@ export const initialVehicles: Vehicle[] = [
     service: add(now, { days: 45 }).toISOString(),
     tires: add(now, { days: 300 }).toISOString(),
     defects: [
-        { id: 'def-ktw-01-1', description: 'Side door squeaks loudly', isResolved: false, createdAt: now.toISOString(), category: 'superstructure' },
-        { id: 'def-ktw-01-2', description: 'AC is weak', isResolved: true, createdAt: add(now, {days: -10}).toISOString(), resolvedAt: now.toISOString(), category: 'vehicle' }
+        { id: 'def-ktw-01-1', description: 'Side door squeaks loudly', isResolved: false, createdAt: now.toISOString(), category: 'superstructure', severity: 'nicht-erheblich' },
+        { id: 'def-ktw-01-2', description: 'AC is weak', isResolved: true, createdAt: add(now, {days: -10}).toISOString(), resolvedAt: now.toISOString(), category: 'vehicle', severity: 'nicht-erheblich' }
     ],
   },
     {

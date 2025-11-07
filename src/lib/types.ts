@@ -10,6 +10,14 @@ export const defectCategoryLabels: Record<DefectCategory, string> = {
   superstructure: "Aufbau",
 };
 
+export const defectSeverities = ["erheblich", "nicht-erheblich"] as const;
+export type DefectSeverity = (typeof defectSeverities)[number];
+
+export const defectSeverityLabels: Record<DefectSeverity, string> = {
+    "erheblich": "Erheblich",
+    "nicht-erheblich": "Nicht Erheblich",
+};
+
 export type Defect = {
   id: string;
   description: string;
@@ -17,6 +25,7 @@ export type Defect = {
   createdAt: string; // ISO date string
   resolvedAt?: string; // ISO date string
   category: DefectCategory;
+  severity: DefectSeverity;
 };
 
 export type Vehicle = {

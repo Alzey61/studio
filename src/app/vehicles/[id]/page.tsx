@@ -10,7 +10,7 @@ import { v4 as uuidv4 } from "uuid";
 import { Wrench, Cog, CircleDot, AlertTriangle, CheckCircle, Trash2, CalendarIcon, Pencil, Search } from "lucide-react";
 
 import { useVehicles } from "@/context/vehicle-context";
-import { type Vehicle, type Defect, type DefectCategory, defectCategoryLabels } from "@/lib/types";
+import { type Vehicle, type Defect, type DefectCategory, defectCategoryLabels, type DefectSeverity } from "@/lib/types";
 import placeholderData from "@/lib/placeholder-images.json";
 import { cn } from "@/lib/utils";
 import {
@@ -63,7 +63,7 @@ const DefectList = ({ title, defects, onToggle, onDelete }: { title: string, def
                 {defects.map(defect => {
                     const defectId = `${reactId}-${defect.id}`;
                     return (
-                    <li key={defect.id} className={cn("flex items-center justify-between rounded-md border p-3", defect.isResolved && "bg-muted/50")}>
+                    <li key={defect.id} className={cn("flex items-center justify-between rounded-md border p-3", defect.isResolved && "bg-muted/50", defect.severity === 'erheblich' && !defect.isResolved && 'border-destructive/50')}>
                         <div className="flex items-center gap-3">
                             <Checkbox id={defectId} checked={defect.isResolved} onCheckedChange={() => onToggle(defect.id)} />
                             <label htmlFor={defectId} className={cn("text-sm font-medium", defect.isResolved && "text-muted-foreground line-through")}>{defect.description}</label>
@@ -88,8 +88,8 @@ export default function VehicleDetailPage() {
   const params = useParams();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   
-  const { vehicles, updateVehicle } = useVehicles();
-  const vehicle = vehicles.find((v) => v.id === id);
+  const { getVehicleById, updateVehicle } = useVehicles();
+  const vehicle = getVehicleById(id);
   
   const [defectSearchTerm, setDefectSearchTerm] = React.useState("");
   
@@ -97,13 +97,14 @@ export default function VehicleDetailPage() {
     return notFound();
   }
   
-  const handleAddDefect = (description: string, category: DefectCategory) => {
+  const handleAddDefect = (description: string, category: DefectCategory, severity: DefectSeverity) => {
     const newDefect: Defect = {
         id: uuidv4(),
         description,
         isResolved: false,
         createdAt: new Date().toISOString(),
         category,
+        severity,
     };
     const updatedVehicle = { ...vehicle, defects: [newDefect, ...vehicle.defects]};
     updateVehicle(vehicle.id, updatedVehicle);

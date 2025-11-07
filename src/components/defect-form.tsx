@@ -15,15 +15,16 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { defectCategories, defectCategoryLabels, type DefectCategory } from "@/lib/types";
+import { defectCategories, defectCategoryLabels, type DefectCategory, defectSeverities, defectSeverityLabels, DefectSeverity } from "@/lib/types";
 
 const formSchema = z.object({
   description: z.string().min(5, { message: "Beschreibung muss mindestens 5 Zeichen lang sein." }),
   category: z.enum(defectCategories, { required_error: "Bitte wählen Sie eine Kategorie."}),
+  severity: z.enum(defectSeverities, { required_error: "Bitte wählen Sie eine Dringlichkeit."}),
 });
 
 type DefectFormProps = {
-  onAddDefect: (description: string, category: DefectCategory) => void;
+  onAddDefect: (description: string, category: DefectCategory, severity: DefectSeverity) => void;
 };
 
 export function DefectForm({ onAddDefect }: DefectFormProps) {
@@ -32,11 +33,12 @@ export function DefectForm({ onAddDefect }: DefectFormProps) {
     defaultValues: {
       description: "",
       category: "vehicle",
+      severity: "nicht-erheblich",
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onAddDefect(values.description, values.category);
+    onAddDefect(values.description, values.category, values.severity);
     form.reset();
   }
 
@@ -75,6 +77,34 @@ export function DefectForm({ onAddDefect }: DefectFormProps) {
                       </FormControl>
                       <FormLabel className="font-normal">
                         {defectCategoryLabels[category]}
+                      </FormLabel>
+                    </FormItem>
+                  ))}
+                </RadioGroup>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="severity"
+          render={({ field }) => (
+            <FormItem className="space-y-3">
+              <FormLabel>Dringlichkeit</FormLabel>
+              <FormControl>
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  className="flex items-center gap-4"
+                >
+                  {defectSeverities.map(severity => (
+                    <FormItem key={severity} className="flex items-center space-x-2 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value={severity} />
+                      </FormControl>
+                      <FormLabel className="font-normal">
+                        {defectSeverityLabels[severity]}
                       </FormLabel>
                     </FormItem>
                   ))}

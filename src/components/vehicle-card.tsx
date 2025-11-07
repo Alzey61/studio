@@ -18,7 +18,7 @@ import {
 import * as React from "react";
 
 import type { Vehicle } from "@/lib/types";
-import { defectCategoryLabels } from "@/lib/types";
+import { defectSeverityLabels } from "@/lib/types";
 import placeholderData from "@/lib/placeholder-images.json";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -106,8 +106,8 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
   }
   
   const activeDefects = vehicle.defects.filter(d => !d.isResolved);
-  const vehicleDefects = activeDefects.filter(d => d.category === 'vehicle');
-  const superstructureDefects = activeDefects.filter(d => d.category === 'superstructure');
+  const erheblicheDefects = activeDefects.filter(d => d.severity === 'erheblich');
+  const nichtErheblicheDefects = activeDefects.filter(d => d.severity === 'nicht-erheblich');
 
 
   return (
@@ -174,29 +174,29 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
         </div>
         {activeDefects.length > 0 && (
           <div className="border-t p-4 space-y-4">
-            {vehicleDefects.length > 0 && (
+            {erheblicheDefects.length > 0 && (
                 <div>
-                    <h4 className="mb-2 flex items-center gap-2 font-semibold">
-                        <AlertTriangle className="h-5 w-5 text-amber-400" />
-                        Mängel am {defectCategoryLabels.vehicle}
+                    <h4 className="mb-2 flex items-center gap-2 font-semibold text-destructive">
+                        <AlertTriangle className="h-5 w-5" />
+                        {defectSeverityLabels.erheblich} Mängel
                     </h4>
                     <div className="flex flex-wrap gap-1">
-                    {vehicleDefects.map((defect) => (
-                        <Badge key={defect.id} variant="secondary" className="font-normal">
+                    {erheblicheDefects.map((defect) => (
+                        <Badge key={defect.id} variant="destructive" className="font-normal">
                         {defect.description}
                         </Badge>
                     ))}
                     </div>
                 </div>
             )}
-            {superstructureDefects.length > 0 && (
+            {nichtErheblicheDefects.length > 0 && (
                  <div>
-                    <h4 className="mb-2 flex items-center gap-2 font-semibold">
-                        <Construction className="h-5 w-5 text-amber-400" />
-                        Mängel am {defectCategoryLabels.superstructure}
+                    <h4 className="mb-2 flex items-center gap-2 font-semibold text-amber-500">
+                        <Construction className="h-5 w-5" />
+                        {defectSeverityLabels['nicht-erheblich']} Mängel
                     </h4>
                     <div className="flex flex-wrap gap-1">
-                    {superstructureDefects.map((defect) => (
+                    {nichtErheblicheDefects.map((defect) => (
                         <Badge key={defect.id} variant="secondary" className="font-normal">
                         {defect.description}
                         </Badge>
