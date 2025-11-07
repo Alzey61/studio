@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'scontent-ham3-1.xx.fbcdn.net',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
   devIndicators: {
