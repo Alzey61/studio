@@ -11,6 +11,7 @@ import {
   useFirestore,
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking,
+  setDocumentNonBlocking,
   useMemoFirebase,
   useUser,
 } from '@/firebase';
@@ -45,7 +46,7 @@ export const VehicleProvider = ({ children }: { children: React.ReactNode }) => 
       if (!firestore) return;
       // We explicitly set the document ID to match the vehicle's ID property
       const vehicleDocRef = doc(firestore, 'vehicles', vehicle.id);
-      updateDocumentNonBlocking(vehicleDocRef, vehicle, { merge: true });
+      setDocumentNonBlocking(vehicleDocRef, vehicle, { merge: true });
     },
     [firestore]
   );
