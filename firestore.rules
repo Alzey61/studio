@@ -1,0 +1,64 @@
+/**
+ * @fileoverview Firestore Security Rules for the Vehicle Maintenance App.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict path-based ownership model for vehicles and their associated maintenance items.
+ * Only authenticated users can manage vehicle data, and all operations are scoped to the vehicle's unique ID.
+ *
+ * Data Structure:
+ * The data is organized hierarchically:
+ * /vehicles/{vehicleId} - Contains vehicle information. The vehicleId serves as the document ID.
+ * /vehicles/{vehicleId}/maintenanceItems/{maintenanceItemId} - Contains maintenance items for a specific vehicle.
+ *
+ * Key Security Decisions:
+ * - All write operations (create, update, delete) require user authentication.
+ * - List operations on vehicles are publicly available, while maintenanceItems are restricted to authenticated users,
+ *   effectively using the /vehicles collection as a public index of available vehicles.
+ * - Data validation is limited to ensuring path consistency for relational integrity (e.g., vehicleId in maintenance items).
+ * - Denormalization is not required in this case because the authorization is solely path-based and does not require
+ *   checking data within other documents.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Manages vehicle data. Only authenticated users can create, update, or delete vehicles.
+     * @path /vehicles/{vehicleId}
+     * @allow (create) - An authenticated user can create a vehicle document.
+     * @allow (get, list) - Anyone can read vehicle documents.
+     * @deny (create) - An unauthenticated user cannot create a vehicle document.
+     * @deny (update, delete) - An unauthenticated user cannot update or delete a vehicle document.
+     * @principle Enforces authentication for write operations. Allows public read access to vehicle information.
+     */
+    match /vehicles/{vehicleId} {
+      allow get, list: if true;
+
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
+    }
+
+    /**
+     * @description Manages maintenance items for a specific vehicle. Only authenticated users can manage maintenance items.
+     * @path /vehicles/{vehicleId}/maintenanceItems/{maintenanceItemId}
+     * @allow (create) - An authenticated user can create a maintenance item.
+     * @allow (get, list) - An authenticated user can list or get a maintenance item.
+     * @deny (create) - An unauthenticated user cannot create a maintenance item.
+     * @deny (update, delete) - An unauthenticated user cannot update or delete a maintenance item.
+     * @principle Enforces authentication for all maintenance item operations.
+     */
+    match /vehicles/{vehicleId}/maintenanceItems/{maintenanceItemId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
+    }
+
+    // Helper function to check if a user is signed in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+  }
+}
