@@ -13,7 +13,7 @@ export default function VehicleLayout({
         <nav className="flex w-full flex-row items-center justify-between gap-6 text-lg font-medium md:gap-5 md:text-sm lg:gap-6">
             <Link href="/" className="flex items-center gap-2 text-lg font-semibold md:text-base">
                 <Siren className="h-7 w-7 text-primary" />
-                <span className="text-xl font-bold text-white">Rettungs dienst Aurich</span>
+                <span className="text-xl font-bold text-white">Rettungsdienst Aurich</span>
             </Link>
             <Button asChild variant="outline" size="sm">
                 <Link href="/">

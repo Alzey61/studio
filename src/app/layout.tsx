@@ -8,7 +8,7 @@ import { VehicleProvider } from '@/context/vehicle-context';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'Rettungs dienst Aurich',
+  title: 'Rettungsdienst Aurich',
   description: 'Verwaltung von Einsatzfahrzeugen',
 };
 
