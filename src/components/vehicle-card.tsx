@@ -111,7 +111,7 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
 
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden transition-all hover:shadow-lg hover:shadow-primary/20">
+    <Card className="group flex h-full flex-col overflow-hidden transition-all hover:shadow-lg hover:shadow-primary/20">
       <CardHeader className="flex flex-row items-start justify-between bg-card">
         <div className="flex-1">
           <CardTitle className="text-xl font-bold">{vehicle.name}</CardTitle>
@@ -141,13 +141,13 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        <div className="relative aspect-video w-full">
+        <div className="relative aspect-video w-full overflow-hidden">
           {imageInfo && (
             <Image
               src={imageInfo.imageUrl}
               alt={imageInfo.description}
               fill
-              className="object-cover"
+              className="object-cover transition-transform duration-300 ease-in-out group-hover:scale-105"
               data-ai-hint={imageInfo.imageHint}
             />
           )}
