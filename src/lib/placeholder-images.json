@@ -3,20 +3,20 @@
     {
       "id": "rtw",
       "description": "Rettungswagen",
-      "imageUrl": "https://images.unsplash.com/photo-1599923363350-bf6e927b9605?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhbWJ1bGFuY2UlMjB2YW58ZW58MHx8fHwxNzYzMzM2MTgxfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "ambulance van"
+      "imageUrl": "https://images.unsplash.com/photo-1617802690835-26a57b2f38a6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhbWJ1bGFuY2UlMjBpbGx1c3RyYXRpb258ZW58MHx8fHwxNzE5NDg2MzA2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ambulance illustration"
     },
     {
       "id": "nef",
       "description": "Notarzteinsatzfahrzeug",
-      "imageUrl": "https://images.unsplash.com/photo-1533106418989-88406e7c18e0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxlbWVyZ2VuY3klMjBkb2N0b3IlMjBjYXJ8ZW58MHx8fHwxNzYzMzM2MjM4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1618252219424-7b33c063a436?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxlbWVyZ2VuY3klMjBjYXIlMjBpbGx1c3RyYXRpb258ZW58MHx8fHwxNzE5NDg2MzM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "emergency car"
     },
     {
       "id": "nktw",
       "description": "Notfallkrankentransportwagen",
-      "imageUrl": "https://images.unsplash.com/photo-1628856923932-211445791228?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhbWJ1bGFuY2UlMjBwYXJhbWVkaWN8ZW58MHx8fHwxNzYzMzM2MzA0fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "ambulance paramedic"
+      "imageUrl": "https://images.unsplash.com/photo-1629854498337-5645517d91a4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhbWJ1bGFuY2UlMjBpbGx1c3RyYXRpb258ZW58MHx8fHwxNzE5NDg2MzA2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ambulance illustration"
     },
     {
       "id": "ktw",
