@@ -8,8 +8,8 @@ import { VehicleProvider } from '@/context/vehicle-context';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'FleetWise Medic',
-  description: 'Emergency Vehicle Fleet Management',
+  title: 'Rettungs dienst Aurich',
+  description: 'Verwaltung von Einsatzfahrzeugen',
 };
 
 export default function RootLayout({

@@ -63,7 +63,7 @@ export default function Home() {
             className="flex items-center gap-2 text-lg font-semibold md:text-base"
           >
             <Siren className="h-7 w-7 text-primary" />
-            <span className="text-xl font-bold text-white">FleetWise Medic</span>
+            <span className="text-xl font-bold text-white">Rettungs dienst Aurich</span>
           </a>
           <Button onClick={handleAddVehicle} size="sm">
             <PlusCircle className="mr-2 h-4 w-4" />
