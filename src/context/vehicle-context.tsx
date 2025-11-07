@@ -9,10 +9,10 @@ import type { Vehicle } from '@/lib/types';
 import {
   useCollection,
   useFirestore,
-  addDocumentNonBlocking,
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking,
   useMemoFirebase,
+  useUser,
 } from '@/firebase';
 
 type VehicleContextType = {
@@ -30,18 +30,22 @@ const VehicleContext = React.createContext<VehicleContextType | undefined>(
 
 export const VehicleProvider = ({ children }: { children: React.ReactNode }) => {
   const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+
   const vehiclesCollection = useMemoFirebase(
-    () => (firestore ? collection(firestore, 'vehicles') : null),
-    [firestore]
+    () => (firestore && user ? collection(firestore, 'vehicles') : null),
+    [firestore, user]
   );
-  const { data: vehicles, isLoading } = useCollection<Vehicle>(vehiclesCollection);
+  
+  const { data: vehicles, isLoading: isCollectionLoading } = useCollection<Vehicle>(vehiclesCollection);
+  const isLoading = isUserLoading || isCollectionLoading;
 
   const addVehicle = React.useCallback(
     (vehicle: Vehicle) => {
       if (!firestore) return;
       // We explicitly set the document ID to match the vehicle's ID property
       const vehicleDocRef = doc(firestore, 'vehicles', vehicle.id);
-      updateDocumentNonBlocking(vehicleDocRef, vehicle);
+      updateDocumentNonBlocking(vehicleDocRef, vehicle, { merge: true });
     },
     [firestore]
   );
