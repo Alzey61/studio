@@ -13,10 +13,12 @@ import {
   Clock,
   Trash2,
   Edit,
+  Construction,
 } from "lucide-react";
 import * as React from "react";
 
 import type { Vehicle } from "@/lib/types";
+import { defectCategoryLabels } from "@/lib/types";
 import placeholderData from "@/lib/placeholder-images.json";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -104,6 +106,8 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
   }
   
   const activeDefects = vehicle.defects.filter(d => !d.isResolved);
+  const vehicleDefects = activeDefects.filter(d => d.category === 'vehicle');
+  const superstructureDefects = activeDefects.filter(d => d.category === 'superstructure');
 
 
   return (
@@ -169,18 +173,37 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
           </div>
         </div>
         {activeDefects.length > 0 && (
-          <div className="border-t p-4">
-            <h4 className="mb-2 flex items-center gap-2 font-semibold">
-                <AlertTriangle className="h-5 w-5 text-amber-400" />
-                Aktive Mängel
-            </h4>
-            <div className="flex flex-wrap gap-1">
-              {activeDefects.map((defect) => (
-                <Badge key={defect.id} variant="secondary" className="font-normal">
-                  {defect.description}
-                </Badge>
-              ))}
-            </div>
+          <div className="border-t p-4 space-y-4">
+            {vehicleDefects.length > 0 && (
+                <div>
+                    <h4 className="mb-2 flex items-center gap-2 font-semibold">
+                        <AlertTriangle className="h-5 w-5 text-amber-400" />
+                        Mängel am {defectCategoryLabels.vehicle}
+                    </h4>
+                    <div className="flex flex-wrap gap-1">
+                    {vehicleDefects.map((defect) => (
+                        <Badge key={defect.id} variant="secondary" className="font-normal">
+                        {defect.description}
+                        </Badge>
+                    ))}
+                    </div>
+                </div>
+            )}
+            {superstructureDefects.length > 0 && (
+                 <div>
+                    <h4 className="mb-2 flex items-center gap-2 font-semibold">
+                        <Construction className="h-5 w-5 text-amber-400" />
+                        Mängel am {defectCategoryLabels.superstructure}
+                    </h4>
+                    <div className="flex flex-wrap gap-1">
+                    {superstructureDefects.map((defect) => (
+                        <Badge key={defect.id} variant="secondary" className="font-normal">
+                        {defect.description}
+                        </Badge>
+                    ))}
+                    </div>
+                </div>
+            )}
           </div>
         )}
       </CardContent>
