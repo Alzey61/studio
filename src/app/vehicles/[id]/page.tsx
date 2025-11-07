@@ -44,12 +44,15 @@ const getStatusDetails = (dateString: string) => {
 };
 
 export default function VehicleDetailPage({
-  params,
+  params: serverParams,
 }: {
   params: { id: string };
 }) {
+  const params = useParams();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
+  
   const [vehicle, setVehicle] = React.useState<Vehicle | undefined>(
-    initialVehicles.find((v) => v.id === params.id)
+    initialVehicles.find((v) => v.id === id)
   );
   
   const reactId = React.useId();
