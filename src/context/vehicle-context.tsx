@@ -1,16 +1,27 @@
+'use client';
 
-"use client";
-
-import * as React from "react";
-import type { Vehicle } from "@/lib/types";
-import { initialVehicles } from "@/lib/data";
+import * as React from 'react';
+import {
+  collection,
+  doc,
+} from 'firebase/firestore';
+import type { Vehicle } from '@/lib/types';
+import {
+  useCollection,
+  useFirestore,
+  addDocumentNonBlocking,
+  updateDocumentNonBlocking,
+  deleteDocumentNonBlocking,
+  useMemoFirebase,
+} from '@/firebase';
 
 type VehicleContextType = {
-  vehicles: Vehicle[];
+  vehicles: Vehicle[] | null;
   addVehicle: (vehicle: Vehicle) => void;
-  updateVehicle: (id: string, updatedVehicle: Vehicle) => void;
+  updateVehicle: (id: string, updatedVehicle: Partial<Vehicle>) => void;
   deleteVehicle: (id: string) => void;
   getVehicleById: (id: string) => Vehicle | undefined;
+  isLoading: boolean;
 };
 
 const VehicleContext = React.createContext<VehicleContextType | undefined>(
@@ -18,25 +29,47 @@ const VehicleContext = React.createContext<VehicleContextType | undefined>(
 );
 
 export const VehicleProvider = ({ children }: { children: React.ReactNode }) => {
-  const [vehicles, setVehicles] = React.useState<Vehicle[]>(initialVehicles);
+  const firestore = useFirestore();
+  const vehiclesCollection = useMemoFirebase(
+    () => (firestore ? collection(firestore, 'vehicles') : null),
+    [firestore]
+  );
+  const { data: vehicles, isLoading } = useCollection<Vehicle>(vehiclesCollection);
 
-  const addVehicle = (vehicle: Vehicle) => {
-    setVehicles((prev) => [...prev, vehicle]);
-  };
+  const addVehicle = React.useCallback(
+    (vehicle: Vehicle) => {
+      if (!firestore) return;
+      // We explicitly set the document ID to match the vehicle's ID property
+      const vehicleDocRef = doc(firestore, 'vehicles', vehicle.id);
+      updateDocumentNonBlocking(vehicleDocRef, vehicle);
+    },
+    [firestore]
+  );
 
-  const updateVehicle = (id: string, updatedVehicle: Vehicle) => {
-    setVehicles((prev) =>
-      prev.map((v) => (v.id === id ? updatedVehicle : v))
-    );
-  };
+  const updateVehicle = React.useCallback(
+    (id: string, updatedVehicle: Partial<Vehicle>) => {
+      if (!firestore) return;
+      const vehicleDocRef = doc(firestore, 'vehicles', id);
+      updateDocumentNonBlocking(vehicleDocRef, updatedVehicle);
+    },
+    [firestore]
+  );
 
-  const deleteVehicle = (id: string) => {
-    setVehicles((prev) => prev.filter((v) => v.id !== id));
-  };
-  
-  const getVehicleById = (id: string) => {
-    return vehicles.find(v => v.id === id);
-  }
+  const deleteVehicle = React.useCallback(
+    (id: string) => {
+      if (!firestore) return;
+      const vehicleDocRef = doc(firestore, 'vehicles', id);
+      deleteDocumentNonBlocking(vehicleDocRef);
+    },
+    [firestore]
+  );
+
+  const getVehicleById = React.useCallback(
+    (id: string) => {
+      return vehicles?.find((v) => v.id === id);
+    },
+    [vehicles]
+  );
 
   const value = {
     vehicles,
@@ -44,6 +77,7 @@ export const VehicleProvider = ({ children }: { children: React.ReactNode }) => 
     updateVehicle,
     deleteVehicle,
     getVehicleById,
+    isLoading,
   };
 
   return (
@@ -54,7 +88,7 @@ export const VehicleProvider = ({ children }: { children: React.ReactNode }) => 
 export const useVehicles = () => {
   const context = React.useContext(VehicleContext);
   if (context === undefined) {
-    throw new Error("useVehicles must be used within a VehicleProvider");
+    throw new Error('useVehicles must be used within a VehicleProvider');
   }
   return context;
 };

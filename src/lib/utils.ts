@@ -8,9 +8,9 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const isOperational = (vehicle: Vehicle) => {
-    const hasActiveDefects = vehicle.defects.some(d => !d.isResolved);
-    const isTuvOverdue = isPast(parseISO(vehicle.tuv));
-    const isServiceOverdue = isPast(parseISO(vehicle.service));
+    const hasSignificantDefects = vehicle.defects.some(d => !d.isResolved && d.severity === 'erheblich');
+    const isTuvOverdue = vehicle.tuv ? isPast(parseISO(vehicle.tuv)) : false;
+    const isServiceOverdue = vehicle.service ? isPast(parseISO(vehicle.service)) : false;
     
-    return !hasActiveDefects && !isTuvOverdue && !isServiceOverdue;
+    return !hasSignificantDefects && !isTuvOverdue && !isServiceOverdue;
 }

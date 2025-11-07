@@ -6,112 +6,115 @@
       "type": "object",
       "description": "Represents a vehicle in the fleet, including its type, image, and maintenance information.",
       "properties": {
-        "id": {
+        "name": {
           "type": "string",
-          "description": "Unique identifier for the vehicle."
+          "description": "The name of the vehicle (e.g. RTW-01)."
         },
         "type": {
           "type": "string",
-          "description": "Type of vehicle (e.g., RTW, NEF, NKTW, KTW)."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL of the vehicle image.",
-          "format": "uri"
+          "description": "Type of vehicle (e.g., RTW, NEF, NKTW, KTW).",
+          "enum": ["RTW", "NEF", "NKTW", "KTW"]
         },
         "licensePlate": {
           "type": "string",
           "description": "The vehicle's license plate number."
+        },
+        "tuv": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO date string for TÜV expiration."
+        },
+        "service": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO date string for next service."
+        },
+        "tires": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO date string for next tire change."
+        },
+        "defects": {
+          "type": "array",
+          "description": "A list of defects associated with the vehicle.",
+          "items": {
+            "$ref": "#/entities/Defect"
+          }
         }
       },
       "required": [
-        "id",
+        "name",
         "type",
-        "imageUrl",
-        "licensePlate"
+        "licensePlate",
+        "tuv",
+        "service",
+        "tires"
       ]
     },
-    "MaintenanceItem": {
+    "Defect": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "MaintenanceItem",
+      "title": "Defect",
       "type": "object",
-      "description": "Represents a maintenance item for a vehicle, such as TÜV, maintenance, defects, or tire change.",
+      "description": "Represents a defect on a vehicle.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the maintenance item."
+          "description": "Unique identifier for the defect."
         },
-        "vehicleId": {
+        "description": {
           "type": "string",
-          "description": "Reference to Vehicle. (Relationship: Vehicle 1:N MaintenanceItem)"
+          "description": "Description of the defect."
         },
-        "type": {
-          "type": "string",
-          "description": "Type of maintenance (e.g., TÜV, Wartung, Reifenwechsel)."
+        "isResolved": {
+          "type": "boolean",
+          "description": "Whether the defect has been resolved."
         },
-        "dueDate": {
+        "createdAt": {
           "type": "string",
-          "description": "Due date for the maintenance item.",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "ISO date string of when the defect was created."
         },
-        "notes": {
+        "resolvedAt": {
           "type": "string",
-          "description": "Additional notes about the maintenance item."
+          "format": "date-time",
+          "description": "ISO date string of when the defect was resolved."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["vehicle", "superstructure"],
+          "description": "The category of the defect."
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["erheblich", "nicht-erheblich"],
+          "description": "The severity of the defect."
         }
       },
       "required": [
         "id",
-        "vehicleId",
-        "type",
-        "dueDate"
+        "description",
+        "isResolved",
+        "createdAt",
+        "category",
+        "severity"
       ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/vehicles/{vehicleId}",
-        "definition": {
-          "entityName": "Vehicle",
-          "schema": {
-            "$ref": "#/backend/entities/Vehicle"
-          },
-          "description": "Stores vehicle data. Vehicle ID is the document ID.",
-          "params": [
-            {
-              "name": "vehicleId",
-              "description": "Unique identifier for the vehicle."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/vehicles/{vehicleId}/maintenanceItems/{maintenanceItemId}",
-        "definition": {
-          "entityName": "MaintenanceItem",
-          "schema": {
-            "$ref": "#/backend/entities/MaintenanceItem"
-          },
-          "description": "Stores maintenance items for a specific vehicle. Vehicle ownership is implicitly enforced at the parent level. Maintenance item id is the document ID.",
-          "params": [
-            {
-              "name": "vehicleId",
-              "description": "Unique identifier for the vehicle."
-            },
-            {
-              "name": "maintenanceItemId",
-              "description": "Unique identifier for the maintenance item."
-            }
-          ]
-        }
+    "collections": {
+      "/vehicles/{vehicleId}": {
+        "schema": {
+          "$ref": "#/entities/Vehicle"
+        },
+        "description": "Stores all vehicle documents."
       }
-    ],
-    "reasoning": "The Firestore structure is designed to manage vehicles and their maintenance items, optimized for security, scalability, and debuggability, following the principles of Authorization Independence and Structural Segregation. We are using path-based ownership for vehicles and their maintenance items to ensure data isolation and simplify security rules.\n\n*   `/vehicles/{vehicleId}`: Stores vehicle data. This collection uses a document ID as the vehicle ID. Because there are no specific roles or ownership beyond the user, no denormalized authorization fields are required here.\n*   `/vehicles/{vehicleId}/maintenanceItems/{maintenanceItemId}`: Subcollection to store maintenance items for each vehicle. The `vehicleId` is implicitly defined by the parent document.  No denormalized authorization fields are required because access control is based on the vehicle ownership, which is enforced at the parent level.\n\nThis structure ensures Authorization Independence because security rules will primarily rely on path-based checks. Each collection has a homogeneous security posture simplifying rule creation and maintenance. List operations are secured by the same rules that govern individual document access, preventing data leakage."
+    }
   }
 }

@@ -1,35 +1,59 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import Link from "next/link";
-import { PlusCircle, Siren, Search } from "lucide-react";
+import * as React from 'react';
+import Link from 'next/link';
+import { PlusCircle, Siren, Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { collection } from 'firebase/firestore';
 
-import type { Vehicle } from "@/lib/types";
-import { useVehicles } from "@/context/vehicle-context";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { VehicleCard } from "@/components/vehicle-card";
-import { VehicleForm } from "@/components/vehicle-form";
-import { VehicleSummary } from "@/components/vehicle-summary";
+import type { Vehicle } from '@/lib/types';
+import { useVehicles } from '@/context/vehicle-context';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { VehicleCard } from '@/components/vehicle-card';
+import { VehicleForm } from '@/components/vehicle-form';
+import { VehicleSummary } from '@/components/vehicle-summary';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { isOperational } from "@/lib/utils";
+} from '@/components/ui/dialog';
+import { isOperational } from '@/lib/utils';
+import { useUser, useFirestore, useCollection } from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
-
-export type StatusFilter = "all" | "operational" | "non-operational" | "vehicle-defects" | "superstructure-defects";
+export type StatusFilter =
+  | 'all'
+  | 'operational'
+  | 'non-operational'
+  | 'vehicle-defects'
+  | 'superstructure-defects';
 
 export default function Home() {
-  const { vehicles, addVehicle, updateVehicle, deleteVehicle } = useVehicles();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+  const firestore = useFirestore();
+
+  const {
+    vehicles,
+    addVehicle,
+    updateVehicle,
+    deleteVehicle,
+    isLoading: areVehiclesLoading,
+  } = useVehicles();
   const [editingVehicle, setEditingVehicle] = React.useState<Vehicle | null>(
     null
   );
   const [isFormOpen, setIsFormOpen] = React.useState(false);
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all");
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [statusFilter, setStatusFilter] = React.useState<StatusFilter>('all');
+  
+  React.useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleAddVehicle = () => {
     setEditingVehicle(null);
@@ -55,23 +79,47 @@ export default function Home() {
     setEditingVehicle(null);
   };
 
-  const filteredVehicles = vehicles
+  const filteredVehicles = (vehicles || [])
     .filter((vehicle) =>
       vehicle.name.toLowerCase().includes(searchTerm.toLowerCase())
     )
     .filter((vehicle) => {
-      if (statusFilter === "all") return true;
-      if (statusFilter === "operational") return isOperational(vehicle);
-      if (statusFilter === "non-operational") return !isOperational(vehicle);
+      if (statusFilter === 'all') return true;
+      if (statusFilter === 'operational') return isOperational(vehicle);
+      if (statusFilter === 'non-operational') return !isOperational(vehicle);
       if (statusFilter === 'vehicle-defects') {
-        return vehicle.defects.some(d => !d.isResolved && d.category === 'vehicle');
+        return vehicle.defects.some(
+          (d) => !d.isResolved && d.category === 'vehicle'
+        );
       }
       if (statusFilter === 'superstructure-defects') {
-        return vehicle.defects.some(d => !d.isResolved && d.category === 'superstructure');
+        return vehicle.defects.some(
+          (d) => !d.isResolved && d.category === 'superstructure'
+        );
       }
       return true;
     });
 
+  if (isUserLoading || areVehiclesLoading || !user) {
+    return (
+      <div className="flex min-h-screen w-full flex-col">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
+           <Siren className="h-7 w-7 text-primary" />
+           <span className="text-xl font-bold text-white">Rettungsdienst Aurich</span>
+        </header>
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <Skeleton className="h-96 w-full" />
+                <Skeleton className="h-96 w-full" />
+                <Skeleton className="h-96 w-full" />
+                <Skeleton className="h-96 w-full" />
+            </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -82,7 +130,9 @@ export default function Home() {
             className="flex items-center gap-2 text-lg font-semibold md:text-base"
           >
             <Siren className="h-7 w-7 text-primary" />
-            <span className="text-xl font-bold text-white">Rettungsdienst Aurich</span>
+            <span className="text-xl font-bold text-white">
+              Rettungsdienst Aurich
+            </span>
           </a>
           <Button onClick={handleAddVehicle} size="sm">
             <PlusCircle className="mr-2 h-4 w-4" />
@@ -91,8 +141,8 @@ export default function Home() {
         </nav>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <VehicleSummary 
-          vehicles={vehicles} 
+        <VehicleSummary
+          vehicles={vehicles || []}
           activeFilter={statusFilter}
           onFilterChange={setStatusFilter}
         />
@@ -108,12 +158,16 @@ export default function Home() {
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredVehicles.map((vehicle) => (
-            <Link href={`/vehicles/${vehicle.id}`} key={vehicle.id} className="no-underline">
-                <VehicleCard
-                    vehicle={vehicle}
-                    onEdit={handleEditVehicle}
-                    onDelete={handleDeleteVehicle}
-                />
+            <Link
+              href={`/vehicles/${vehicle.id}`}
+              key={vehicle.id}
+              className="no-underline"
+            >
+              <VehicleCard
+                vehicle={vehicle}
+                onEdit={handleEditVehicle}
+                onDelete={handleDeleteVehicle}
+              />
             </Link>
           ))}
         </div>
@@ -123,7 +177,9 @@ export default function Home() {
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>
-              {editingVehicle ? "Fahrzeug bearbeiten" : "Neues Fahrzeug hinzufügen"}
+              {editingVehicle
+                ? 'Fahrzeug bearbeiten'
+                : 'Neues Fahrzeug hinzufügen'}
             </DialogTitle>
           </DialogHeader>
           <VehicleForm
