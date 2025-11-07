@@ -1,0 +1,203 @@
+"use client";
+
+import Image from "next/image";
+import { format, isPast, isWithinInterval, add, parseISO } from "date-fns";
+import {
+  MoreVertical,
+  Wrench,
+  Cog,
+  CircleDot,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  Trash2,
+  Edit,
+} from "lucide-react";
+import * as React from "react";
+
+import type { Vehicle } from "@/lib/types";
+import placeholderData from "@/lib/placeholder-images.json";
+import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+type VehicleCardProps = {
+  vehicle: Vehicle;
+  onEdit: (vehicle: Vehicle) => void;
+  onDelete: (vehicleId: string) => void;
+};
+
+const getStatus = (dateString: string) => {
+  const date = parseISO(dateString);
+  const now = new Date();
+  if (isPast(date)) {
+    return {
+      Icon: AlertTriangle,
+      color: "text-destructive",
+      label: "Overdue",
+    };
+  }
+  if (isWithinInterval(date, { start: now, end: add(now, { days: 30 }) })) {
+    return {
+      Icon: Clock,
+      color: "text-amber-400",
+      label: "Due Soon",
+    };
+  }
+  return { Icon: CheckCircle, color: "text-green-500", label: "OK" };
+};
+
+export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
+
+  const { placeholderImages } = placeholderData;
+  const imageInfo = placeholderImages.find(
+    (img) => img.id === vehicle.type.toLowerCase()
+  );
+
+  const maintenanceItems = [
+    {
+      label: "TÜV",
+      date: vehicle.tuv,
+      Icon: Wrench,
+    },
+    {
+      label: "Service",
+      date: vehicle.service,
+      Icon: Cog,
+    },
+    {
+      label: "Tires",
+      date: vehicle.tires,
+      Icon: CircleDot,
+    },
+  ];
+
+  return (
+    <Card className="flex flex-col overflow-hidden transition-all hover:shadow-lg hover:shadow-primary/20">
+      <CardHeader className="flex flex-row items-start justify-between bg-card">
+        <div className="flex-1">
+          <CardTitle className="text-xl font-bold">{vehicle.name}</CardTitle>
+          <CardDescription>{vehicle.type}</CardDescription>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => onEdit(vehicle)}>
+              <Edit className="mr-2 h-4 w-4" />
+              <span>Edit</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => setIsDeleteDialogOpen(true)}
+              className="text-destructive"
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              <span>Delete</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div className="relative aspect-video w-full">
+          {imageInfo && (
+            <Image
+              src={imageInfo.imageUrl}
+              alt={imageInfo.description}
+              fill
+              className="object-cover"
+              data-ai-hint={imageInfo.imageHint}
+            />
+          )}
+        </div>
+        <div className="p-4">
+          <h4 className="mb-2 font-semibold">Maintenance Status</h4>
+          <div className="space-y-3">
+            {maintenanceItems.map((item) => {
+              const status = getStatus(item.date);
+              return (
+                <div key={item.label} className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <item.Icon className="h-4 w-4 text-muted-foreground" />
+                    <span>{item.label}</span>
+                  </div>
+                  <div className={cn("flex items-center gap-2 font-medium", status.color)}>
+                     <status.Icon className="h-4 w-4" />
+                    <span>{format(parseISO(item.date), "dd MMM yyyy")}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {vehicle.defects.length > 0 && (
+          <div className="border-t p-4">
+            <h4 className="mb-2 flex items-center gap-2 font-semibold">
+                <AlertTriangle className="h-5 w-5 text-amber-400" />
+                Active Defects
+            </h4>
+            <div className="flex flex-wrap gap-1">
+              {vehicle.defects.map((defect, index) => (
+                <Badge key={index} variant="secondary" className="font-normal">
+                  {defect}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
+      </CardContent>
+      <CardFooter className="mt-auto flex justify-end p-4"></CardFooter>
+
+      <AlertDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the
+              vehicle <span className="font-bold">{vehicle.name}</span> from the fleet.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => onDelete(vehicle.id)}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Card>
+  );
+}

@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "rtw",
+      "description": "Rettungswagen",
+      "imageUrl": "https://images.unsplash.com/photo-1686797366685-6420f4bd9c2f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhbWJ1bGFuY2UlMjBlbWVyZ2VuY3l8ZW58MHx8fHwxNzYyNTI1ODE0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ambulance emergency"
+    },
+    {
+      "id": "nef",
+      "description": "Notarzteinsatzfahrzeug",
+      "imageUrl": "https://images.unsplash.com/photo-1609948139789-ad0db4b6d5f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxlbWVyZ2VuY3klMjBjYXJ8ZW58MHx8fHwxNzYyNTI1ODE0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "emergency car"
+    },
+    {
+      "id": "nktw",
+      "description": "Notfallkrankentransportwagen",
+      "imageUrl": "https://images.unsplash.com/photo-1758490770847-77dba69dd4d4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwYXRpZW50JTIwdHJhbnNwb3J0fGVufDB8fHx8MTc2MjU0MjA1NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "patient transport"
+    },
+    {
+      "id": "ktw",
+      "description": "Krankentransportwagen",
+      "imageUrl": "https://images.unsplash.com/photo-1760446876574-420eb8fd6775?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx2YW4lMjB0cmFuc3BvcnR8ZW58MHx8fHwxNzYyNTQyMDU0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "van transport"
+    }
+  ]
 }
