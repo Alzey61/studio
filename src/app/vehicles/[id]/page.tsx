@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { format, parseISO, isPast } from "date-fns";
 import { de } from 'date-fns/locale';
 import { v4 as uuidv4 } from "uuid";
@@ -51,6 +51,8 @@ export default function VehicleDetailPage({
   const [vehicle, setVehicle] = React.useState<Vehicle | undefined>(
     initialVehicles.find((v) => v.id === params.id)
   );
+  
+  const reactId = React.useId();
 
   if (!vehicle) {
     notFound();
@@ -135,17 +137,20 @@ export default function VehicleDetailPage({
                                         <h3 className="mb-4 text-lg font-semibold">Aktive Mängel</h3>
                                         {activeDefects.length > 0 ? (
                                             <ul className="space-y-3">
-                                                {activeDefects.map(defect => (
+                                                {activeDefects.map(defect => {
+                                                    const defectId = `${reactId}-${defect.id}`;
+                                                    return (
                                                     <li key={defect.id} className="flex items-center justify-between rounded-md border p-3">
                                                         <div className="flex items-center gap-3">
-                                                            <Checkbox id={`defect-${defect.id}`} checked={defect.isResolved} onCheckedChange={() => handleToggleDefect(defect.id)} />
-                                                            <label htmlFor={`defect-${defect.id}`} className="text-sm font-medium">{defect.description}</label>
+                                                            <Checkbox id={defectId} checked={defect.isResolved} onCheckedChange={() => handleToggleDefect(defect.id)} />
+                                                            <label htmlFor={defectId} className="text-sm font-medium">{defect.description}</label>
                                                         </div>
                                                         <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => handleDeleteDefect(defect.id)}>
                                                             <Trash2 className="h-4 w-4" />
                                                         </Button>
                                                     </li>
-                                                ))}
+                                                    )
+                                                })}
                                             </ul>
                                         ) : (
                                             <p className="text-sm text-muted-foreground">Keine aktiven Mängel vorhanden.</p>
@@ -156,15 +161,18 @@ export default function VehicleDetailPage({
                                         <h3 className="mb-4 text-lg font-semibold">Behobene Mängel</h3>
                                         {resolvedDefects.length > 0 ? (
                                             <ul className="space-y-3">
-                                                 {resolvedDefects.map(defect => (
+                                                 {resolvedDefects.map(defect => {
+                                                    const defectId = `${reactId}-${defect.id}`;
+                                                    return (
                                                     <li key={defect.id} className="flex items-center justify-between rounded-md border p-3 bg-muted/50">
                                                         <div className="flex items-center gap-3">
-                                                            <Checkbox id={`defect-${defect.id}`} checked={defect.isResolved} onCheckedChange={() => handleToggleDefect(defect.id)} />
-                                                            <label htmlFor={`defect-${defect.id}`} className="text-sm font-medium text-muted-foreground line-through">{defect.description}</label>
+                                                            <Checkbox id={defectId} checked={defect.isResolved} onCheckedChange={() => handleToggleDefect(defect.id)} />
+                                                            <label htmlFor={defectId} className="text-sm font-medium text-muted-foreground line-through">{defect.description}</label>
                                                         </div>
                                                          <span className="text-xs text-muted-foreground">Behoben am {defect.resolvedAt ? format(parseISO(defect.resolvedAt), 'dd.MM.yy', { locale: de }) : ''}</span>
                                                     </li>
-                                                ))}
+                                                    )
+                                                })}
                                             </ul>
                                         ) : (
                                             <p className="text-sm text-muted-foreground">Keine behobenen Mängel.</p>
@@ -236,3 +244,4 @@ export default function VehicleDetailPage({
       </div>
     </div>
   );
+}
