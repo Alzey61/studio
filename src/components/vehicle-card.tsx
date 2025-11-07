@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { format, isPast, isWithinInterval, add, parseISO } from "date-fns";
+import { de } from 'date-fns/locale';
 import {
   MoreVertical,
   Wrench,
@@ -58,17 +59,17 @@ const getStatus = (dateString: string) => {
     return {
       Icon: AlertTriangle,
       color: "text-destructive",
-      label: "Overdue",
+      label: "Überfällig",
     };
   }
   if (isWithinInterval(date, { start: now, end: add(now, { days: 30 }) })) {
     return {
       Icon: Clock,
       color: "text-amber-400",
-      label: "Due Soon",
+      label: "Bald fällig",
     };
   }
-  return { Icon: CheckCircle, color: "text-green-500", label: "OK" };
+  return { Icon: CheckCircle, color: "text-green-500", label: "In Ordnung" };
 };
 
 export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
@@ -91,7 +92,7 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
       Icon: Cog,
     },
     {
-      label: "Tires",
+      label: "Reifen",
       date: vehicle.tires,
       Icon: CircleDot,
     },
@@ -113,14 +114,14 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => onEdit(vehicle)}>
               <Edit className="mr-2 h-4 w-4" />
-              <span>Edit</span>
+              <span>Bearbeiten</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setIsDeleteDialogOpen(true)}
               className="text-destructive"
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              <span>Delete</span>
+              <span>Löschen</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -138,7 +139,7 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
           )}
         </div>
         <div className="p-4">
-          <h4 className="mb-2 font-semibold">Maintenance Status</h4>
+          <h4 className="mb-2 font-semibold">Wartungsstatus</h4>
           <div className="space-y-3">
             {maintenanceItems.map((item) => {
               const status = getStatus(item.date);
@@ -150,7 +151,7 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
                   </div>
                   <div className={cn("flex items-center gap-2 font-medium", status.color)}>
                      <status.Icon className="h-4 w-4" />
-                    <span>{format(parseISO(item.date), "dd MMM yyyy")}</span>
+                    <span>{format(parseISO(item.date), "dd.MM.yyyy", { locale: de })}</span>
                   </div>
                 </div>
               );
@@ -161,7 +162,7 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
           <div className="border-t p-4">
             <h4 className="mb-2 flex items-center gap-2 font-semibold">
                 <AlertTriangle className="h-5 w-5 text-amber-400" />
-                Active Defects
+                Aktive Mängel
             </h4>
             <div className="flex flex-wrap gap-1">
               {vehicle.defects.map((defect, index) => (
@@ -181,19 +182,19 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>Sind Sie absolut sicher?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the
-              vehicle <span className="font-bold">{vehicle.name}</span> from the fleet.
+              Diese Aktion kann nicht rückgängig gemacht werden. Dadurch wird das
+              Fahrzeug <span className="font-bold">{vehicle.name}</span> dauerhaft aus der Flotte entfernt.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => onDelete(vehicle.id)}
             >
-              Delete
+              Löschen
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -3,8 +3,11 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { format, parseISO } from "date-fns";
+import { format } from "date-fns";
+import { de } from 'date-fns/locale';
+import { parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import { v4 as uuidv4 } from 'uuid';
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -35,11 +38,11 @@ import type { Vehicle } from "@/lib/types";
 import { vehicleTypes } from "@/lib/types";
 
 const formSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  type: z.enum(vehicleTypes, { required_error: "Please select a vehicle type." }),
-  tuv: z.date({ required_error: "TÜV date is required." }),
-  service: z.date({ required_error: "Service date is required." }),
-  tires: z.date({ required_error: "Tire change date is required." }),
+  name: z.string().min(2, { message: "Name muss mindestens 2 Zeichen lang sein." }),
+  type: z.enum(vehicleTypes, { required_error: "Bitte wählen Sie einen Fahrzeugtyp aus." }),
+  tuv: z.date({ required_error: "TÜV-Datum ist erforderlich." }),
+  service: z.date({ required_error: "Service-Datum ist erforderlich." }),
+  tires: z.date({ required_error: "Reifenwechseldatum ist erforderlich." }),
   defects: z.string().optional(),
 });
 
@@ -68,7 +71,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       : [];
 
     const newVehicleData: Vehicle = {
-      id: vehicle?.id || `vehicle_${Math.random().toString(36).substr(2, 9)}`,
+      id: vehicle?.id || uuidv4(),
       name: values.name,
       type: values.type,
       tuv: values.tuv.toISOString(),
@@ -87,9 +90,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Vehicle Name</FormLabel>
+              <FormLabel>Fahrzeugname</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., RTW-02" {...field} />
+                <Input placeholder="z.B., RTW-02" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -100,11 +103,11 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
           name="type"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Vehicle Type</FormLabel>
+              <FormLabel>Fahrzeugtyp</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a vehicle type" />
+                    <SelectValue placeholder="Wählen Sie einen Fahrzeugtyp" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -138,9 +141,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                           )}
                         >
                           {field.value ? (
-                            format(field.value, "PPP")
+                            format(field.value, "PPP", { locale: de })
                           ) : (
-                            <span>Pick a date</span>
+                            <span>Wählen Sie ein Datum</span>
                           )}
                           <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                         </Button>
@@ -152,6 +155,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                         selected={field.value}
                         onSelect={field.onChange}
                         initialFocus
+                        locale={de}
                       />
                     </PopoverContent>
                   </Popover>
@@ -176,9 +180,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                           )}
                         >
                           {field.value ? (
-                            format(field.value, "PPP")
+                            format(field.value, "PPP", { locale: de })
                           ) : (
-                            <span>Pick a date</span>
+                            <span>Wählen Sie ein Datum</span>
                           )}
                           <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                         </Button>
@@ -190,6 +194,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                         selected={field.value}
                         onSelect={field.onChange}
                         initialFocus
+                        locale={de}
                       />
                     </PopoverContent>
                   </Popover>
@@ -204,7 +209,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
           name="tires"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Tire Change</FormLabel>
+              <FormLabel>Reifenwechsel</FormLabel>
                 <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -216,9 +221,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                       )}
                     >
                       {field.value ? (
-                        format(field.value, "PPP")
+                        format(field.value, "PPP", { locale: de })
                       ) : (
-                        <span>Pick a date</span>
+                        <span>Wählen Sie ein Datum</span>
                       )}
                       <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                     </Button>
@@ -230,6 +235,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                     selected={field.value}
                     onSelect={field.onChange}
                     initialFocus
+                    locale={de}
                   />
                 </PopoverContent>
               </Popover>
@@ -243,9 +249,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
           name="defects"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Defects</FormLabel>
+              <FormLabel>Mängel</FormLabel>
               <FormControl>
-                <Textarea placeholder="Comma-separated list of defects" {...field} />
+                <Textarea placeholder="Komma-getrennte Liste von Mängeln" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -254,9 +260,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
         
         <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            Abbrechen
           </Button>
-          <Button type="submit">Save</Button>
+          <Button type="submit">Speichern</Button>
         </div>
       </form>
     </Form>

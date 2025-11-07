@@ -61,7 +61,7 @@ export default function Home() {
           </a>
           <Button onClick={handleAddVehicle} size="sm">
             <PlusCircle className="mr-2 h-4 w-4" />
-            Add Vehicle
+            Fahrzeug hinzufügen
           </Button>
         </nav>
       </header>
@@ -82,7 +82,7 @@ export default function Home() {
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>
-              {editingVehicle ? "Edit Vehicle" : "Add New Vehicle"}
+              {editingVehicle ? "Fahrzeug bearbeiten" : "Neues Fahrzeug hinzufügen"}
             </DialogTitle>
           </DialogHeader>
           <VehicleForm
