@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -6,7 +7,7 @@ import { notFound, useParams } from "next/navigation";
 import { format, parseISO, isPast } from "date-fns";
 import { de } from 'date-fns/locale';
 import { v4 as uuidv4 } from "uuid";
-import { Wrench, Cog, CircleDot, AlertTriangle, CheckCircle, Trash2 } from "lucide-react";
+import { Wrench, Cog, CircleDot, AlertTriangle, CheckCircle, Trash2, CalendarIcon, Pencil } from "lucide-react";
 
 import { useVehicles } from "@/context/vehicle-context";
 import { type Vehicle, type Defect } from "@/lib/types";
@@ -23,6 +24,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DefectForm } from "@/components/defect-form";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 
 
 const getStatusDetails = (dateString: string) => {
@@ -80,6 +83,12 @@ export default function VehicleDetailPage() {
     updateVehicle(vehicle.id, {...vehicle, defects: updatedDefects});
   }
 
+  const handleDateChange = (field: 'tuv' | 'service' | 'tires', date: Date | undefined) => {
+    if (date) {
+      updateVehicle(vehicle.id, { ...vehicle, [field]: date.toISOString() });
+    }
+  };
+
 
   const { placeholderImages } = placeholderData;
   const imageInfo = placeholderImages.find(
@@ -87,9 +96,9 @@ export default function VehicleDetailPage() {
   );
 
   const maintenanceItems = [
-    { label: "TÜV", date: vehicle.tuv, Icon: Wrench },
-    { label: "Service", date: vehicle.service, Icon: Cog },
-    { label: "Reifen", date: vehicle.tires, Icon: CircleDot },
+    { key: 'tuv' as const, label: "TÜV", date: vehicle.tuv, Icon: Wrench },
+    { key: 'service' as const, label: "Service", date: vehicle.service, Icon: Cog },
+    { key: 'tires' as const, label: "Reifen", date: vehicle.tires, Icon: CircleDot },
   ];
   
   const activeDefects = vehicle.defects.filter(d => !d.isResolved);
@@ -183,24 +192,43 @@ export default function VehicleDetailPage() {
                              <Card>
                                 <CardHeader>
                                     <CardTitle>Wartungsübersicht</CardTitle>
+                                    <CardDescription>Bearbeiten Sie die Fälligkeitsdaten für die Wartung.</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
+                                <CardContent className="space-y-2">
                                 {maintenanceItems.map((item) => {
                                     const { label, className, icon } = getStatusDetails(item.date);
                                     return (
-                                        <div key={item.label} className="flex items-center justify-between rounded-md border p-4">
+                                        <div key={item.key} className="flex items-center justify-between rounded-md border p-3">
                                             <div className="flex items-center gap-3">
                                                 <item.Icon className="h-6 w-6 text-muted-foreground" />
                                                 <span className="font-semibold">{item.label}</span>
                                             </div>
-                                            <div className="text-right">
-                                                <div className={cn("flex items-center gap-2 font-bold", className)}>
-                                                    {icon}
-                                                    <span>{label}</span>
+                                            <div className="flex items-center gap-4">
+                                                <div className="text-right">
+                                                    <div className={cn("flex items-center gap-2 font-bold", className)}>
+                                                        {icon}
+                                                        <span>{label}</span>
+                                                    </div>
+                                                    <p className="text-sm text-muted-foreground">
+                                                    Fällig am {format(parseISO(item.date), "dd. MMMM yyyy", { locale: de })}
+                                                    </p>
                                                 </div>
-                                                <p className="text-sm text-muted-foreground">
-                                                   Fällig am {format(parseISO(item.date), "dd. MMMM yyyy", { locale: de })}
-                                                </p>
+                                                <Popover>
+                                                    <PopoverTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                            <Pencil className="h-4 w-4" />
+                                                        </Button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-auto p-0">
+                                                        <Calendar
+                                                            mode="single"
+                                                            selected={parseISO(item.date)}
+                                                            onSelect={(date) => handleDateChange(item.key, date)}
+                                                            initialFocus
+                                                            locale={de}
+                                                        />
+                                                    </PopoverContent>
+                                                </Popover>
                                             </div>
                                         </div>
                                     );
@@ -242,4 +270,5 @@ export default function VehicleDetailPage() {
       </div>
     </div>
   );
-}
+
+    
