@@ -23,6 +23,7 @@ export type Vehicle = {
   id: string;
   name: string;
   type: VehicleType;
+  licensePlate: string;
   tuv: string; // ISO date string
   service: string; // ISO date string
   tires: string; // ISO date string

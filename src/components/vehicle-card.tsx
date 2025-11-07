@@ -115,7 +115,7 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
       <CardHeader className="flex flex-row items-start justify-between bg-card">
         <div className="flex-1">
           <CardTitle className="text-xl font-bold">{vehicle.name}</CardTitle>
-          <CardDescription>{vehicle.type}</CardDescription>
+          <CardDescription>{vehicle.type} - <span className="font-mono text-xs">{vehicle.licensePlate}</span></CardDescription>
         </div>
         <div onClick={stopPropagation}>
             <DropdownMenu>

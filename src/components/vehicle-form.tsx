@@ -39,6 +39,7 @@ import { vehicleTypes } from "@/lib/types";
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name muss mindestens 2 Zeichen lang sein." }),
   type: z.enum(vehicleTypes, { required_error: "Bitte wählen Sie einen Fahrzeugtyp aus." }),
+  licensePlate: z.string().min(2, { message: "Kennzeichen muss mindestens 2 Zeichen lang sein." }),
   tuv: z.date({ required_error: "TÜV-Datum ist erforderlich." }),
   service: z.date({ required_error: "Service-Datum ist erforderlich." }),
   tires: z.date({ required_error: "Reifenwechseldatum ist erforderlich." }),
@@ -56,6 +57,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
     defaultValues: {
       name: vehicle?.name || "",
       type: vehicle?.type,
+      licensePlate: vehicle?.licensePlate || "",
       tuv: vehicle ? parseISO(vehicle.tuv) : new Date(),
       service: vehicle ? parseISO(vehicle.service) : new Date(),
       tires: vehicle ? parseISO(vehicle.tires) : new Date(),
@@ -67,6 +69,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       id: vehicle?.id || uuidv4(),
       name: values.name,
       type: values.type,
+      licensePlate: values.licensePlate,
       tuv: values.tuv.toISOString(),
       service: values.service.toISOString(),
       tires: values.tires.toISOString(),
@@ -111,6 +114,20 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                   ))}
                 </SelectContent>
               </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="licensePlate"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Kennzeichen</FormLabel>
+              <FormControl>
+                <Input placeholder="z.B., AUR-RD 123" {...field} />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}

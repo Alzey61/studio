@@ -166,7 +166,7 @@ export default function VehicleDetailPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="text-3xl font-bold">{vehicle.name}</CardTitle>
-                    <CardDescription className="text-lg">{vehicle.type}</CardDescription>
+                    <CardDescription className="text-lg">{vehicle.type} - <span className="font-mono text-base">{vehicle.licensePlate}</span></CardDescription>
                 </CardHeader>
                 <CardContent>
                     {imageInfo && (
