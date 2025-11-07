@@ -36,9 +36,8 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  devIndicators: {
-  },
   experimental: {
+    // This is the correct place for allowedDevOrigins
     allowedDevOrigins: ["https://*.cloudworkstations.dev"],
   },
 };
