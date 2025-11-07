@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { PlusCircle, Siren } from "lucide-react";
+import { PlusCircle, Siren, Search } from "lucide-react";
 
 import type { Vehicle } from "@/lib/types";
 import { useVehicles } from "@/context/vehicle-context";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { VehicleCard } from "@/components/vehicle-card";
 import { VehicleForm } from "@/components/vehicle-form";
 import { VehicleSummary } from "@/components/vehicle-summary";
@@ -23,6 +24,7 @@ export default function Home() {
     null
   );
   const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [searchTerm, setSearchTerm] = React.useState("");
 
   const handleAddVehicle = () => {
     setEditingVehicle(null);
@@ -48,6 +50,10 @@ export default function Home() {
     setEditingVehicle(null);
   };
 
+  const filteredVehicles = vehicles.filter((vehicle) =>
+    vehicle.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="flex min-h-screen w-full flex-col">
       <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
@@ -67,8 +73,18 @@ export default function Home() {
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <VehicleSummary vehicles={vehicles} />
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Fahrzeug suchen..."
+            className="w-full rounded-lg bg-background pl-9"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {vehicles.map((vehicle) => (
+          {filteredVehicles.map((vehicle) => (
             <Link href={`/vehicles/${vehicle.id}`} key={vehicle.id} className="no-underline">
                 <VehicleCard
                     vehicle={vehicle}
