@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format, parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { v4 as uuidv4 } from 'uuid'; // Use a library for unique IDs
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -34,23 +33,6 @@ import {
 } from "@/components/ui/select";
 import type { Vehicle } from "@/lib/types";
 import { vehicleTypes } from "@/lib/types";
-
-// This polyfill is needed for client components using uuid
-if (typeof window !== 'undefined' && typeof window.crypto === 'undefined') {
-  // A simple polyfill for crypto.getRandomValues for environments that don't have it
-  // This is not cryptographically secure and is for demonstration purposes only.
-  // @ts-ignore
-  window.crypto = {
-    // @ts-ignore
-    getRandomValues: (buffer) => {
-      for (let i = 0; i < buffer.length; i++) {
-        buffer[i] = Math.floor(Math.random() * 256);
-      }
-      return buffer;
-    },
-  };
-}
-
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -86,7 +68,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       : [];
 
     const newVehicleData: Vehicle = {
-      id: vehicle?.id || uuidv4(),
+      id: vehicle?.id || `vehicle_${Math.random().toString(36).substr(2, 9)}`,
       name: values.name,
       type: values.type,
       tuv: values.tuv.toISOString(),
