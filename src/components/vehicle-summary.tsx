@@ -24,6 +24,10 @@ export function VehicleSummary({ vehicles }: VehicleSummaryProps) {
   const operationalVehicles = vehicles.filter(isOperational).length;
   const nonOperationalVehicles = totalVehicles - operationalVehicles;
 
+  const operationalPercentage = totalVehicles > 0 ? (operationalVehicles / totalVehicles) * 100 : 0;
+  const nonOperationalPercentage = totalVehicles > 0 ? (nonOperationalVehicles / totalVehicles) * 100 : 0;
+
+
   return (
     <div>
         <h1 className="text-3xl font-bold mb-6">Flottenübersicht</h1>
@@ -48,6 +52,9 @@ export function VehicleSummary({ vehicles }: VehicleSummaryProps) {
             </CardHeader>
             <CardContent>
             <div className="text-2xl font-bold">{operationalVehicles}</div>
+            <p className="text-xs text-muted-foreground">
+                {operationalPercentage.toFixed(0)}% der Flotte
+            </p>
             </CardContent>
         </Card>
         <Card>
@@ -59,6 +66,9 @@ export function VehicleSummary({ vehicles }: VehicleSummaryProps) {
             </CardHeader>
             <CardContent>
             <div className="text-2xl font-bold">{nonOperationalVehicles}</div>
+             <p className="text-xs text-muted-foreground">
+                {nonOperationalPercentage.toFixed(0)}% der Flotte
+            </p>
             </CardContent>
         </Card>
         </div>
