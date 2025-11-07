@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, isPast } from "date-fns";
 import { de } from 'date-fns/locale';
 import { v4 as uuidv4 } from "uuid";
 import { Wrench, Cog, CircleDot, AlertTriangle, CheckCircle, Trash2 } from "lucide-react";
@@ -162,7 +162,7 @@ export default function VehicleDetailPage({
                                                             <Checkbox id={`defect-${defect.id}`} checked={defect.isResolved} onCheckedChange={() => handleToggleDefect(defect.id)} />
                                                             <label htmlFor={`defect-${defect.id}`} className="text-sm font-medium text-muted-foreground line-through">{defect.description}</label>
                                                         </div>
-                                                         <span className="text-xs text-muted-foreground">Behoben am {format(parseISO(defect.resolvedAt!), 'dd.MM.yy', { locale: de })}</span>
+                                                         <span className="text-xs text-muted-foreground">Behoben am {defect.resolvedAt ? format(parseISO(defect.resolvedAt), 'dd.MM.yy', { locale: de }) : ''}</span>
                                                     </li>
                                                 ))}
                                             </ul>
@@ -213,12 +213,12 @@ export default function VehicleDetailPage({
                     <CardTitle>Status</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    {vehicle.defects.length > 0 ? (
+                    {activeDefects.length > 0 ? (
                         <div className="flex items-center gap-3 rounded-lg border border-amber-500/50 bg-amber-500/10 p-4">
                              <AlertTriangle className="h-8 w-8 text-amber-500" />
                              <div>
                                 <p className="font-bold text-amber-500">Achtung</p>
-                                <p className="text-sm text-muted-foreground">{vehicle.defects.filter(d => !d.isResolved).length} aktive Mängel</p>
+                                <p className="text-sm text-muted-foreground">{activeDefects.length} aktive Mängel</p>
                              </div>
                         </div>
                     ) : (
@@ -236,4 +236,3 @@ export default function VehicleDetailPage({
       </div>
     </div>
   );
-}
