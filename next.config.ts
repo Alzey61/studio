@@ -36,9 +36,7 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  experimental: {
-    // allowedDevOrigins was here, but it's not an experimental feature anymore.
-  },
+  experimental: {},
   allowedDevOrigins: ["https://*.cloudworkstations.dev"],
 };
 
