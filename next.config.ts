@@ -36,10 +36,11 @@ const nextConfig: NextConfig = {
       }
     ],
   },
+  // This is the correct place for allowedDevOrigins
   experimental: {
-    // This is the correct place for allowedDevOrigins
-    allowedDevOrigins: ["https://*.cloudworkstations.dev"],
+    // allowedDevOrigins was here, but it's not an experimental feature anymore.
   },
+  allowedDevOrigins: ["https://*.cloudworkstations.dev"],
 };
 
 export default nextConfig;
