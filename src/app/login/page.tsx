@@ -21,13 +21,10 @@ import {
 import { useToast } from '@/hooks/use-toast';
 
 // --- Zentrale Admin-Liste ---
-// Fügen Sie hier die E-Mail-Adressen der 5 Administratoren hinzu.
+// Fügen Sie hier die E-Mail-Adressen der Administratoren hinzu.
 const ADMIN_EMAILS = [
-    "jali.zeytin@gmail.com", 
-    // "admin2@example.com",
-    // "admin3@example.com",
-    // "admin4@example.com",
-    // "admin5@example.com",
+    "jali.zeytin@gmail.com",
+    // Fügen Sie hier bis zu 4 weitere hinzu
 ];
 
 export default function LoginPage() {
@@ -43,8 +40,9 @@ export default function LoginPage() {
     try {
       const result = await signInWithPopup(auth, provider);
       const loggedInUser = result.user;
+      const userEmail = loggedInUser.email;
 
-      if (!loggedInUser.email) {
+      if (!userEmail) {
          toast({
             variant: 'destructive',
             title: 'Anmeldung fehlgeschlagen',
@@ -57,23 +55,23 @@ export default function LoginPage() {
       const userDocRef = doc(firestore, 'users', loggedInUser.uid);
       const userDoc = await getDoc(userDocRef);
 
-      // Bestimme die Rolle basierend auf der Admin-Liste
-      const role = ADMIN_EMAILS.includes(loggedInUser.email) ? 'admin' : 'employee';
+      // Bestimme die Rolle basierend auf der zentralen Admin-Liste
+      const targetRole = ADMIN_EMAILS.includes(userEmail) ? 'admin' : 'employee';
 
       if (!userDoc.exists()) {
-        // Nutzer existiert nicht, neu erstellen mit der ermittelten Rolle
+        // Nutzer existiert nicht -> Neu erstellen mit der korrekten Rolle
         await setDoc(userDocRef, {
           uid: loggedInUser.uid,
           email: loggedInUser.email,
           displayName: loggedInUser.displayName,
           photoURL: loggedInUser.photoURL,
-          role: role,
+          role: targetRole, // Rolle direkt korrekt setzen
         });
       } else {
-        // Nutzer existiert, Rolle überprüfen und ggf. aktualisieren
+        // Nutzer existiert -> Rolle überprüfen und bei Abweichung aktualisieren
         const currentRole = userDoc.data()?.role;
-        if (currentRole !== role) {
-           await setDoc(userDocRef, { role: role }, { merge: true });
+        if (currentRole !== targetRole) {
+           await setDoc(userDocRef, { role: targetRole }, { merge: true });
         }
       }
 
@@ -89,23 +87,23 @@ export default function LoginPage() {
     }
   };
 
-  if (isUserLoading) {
+  React.useEffect(() => {
+    // Wenn der Nutzer geladen wurde und existiert, zum Dashboard weiterleiten.
+    if (!isUserLoading && user) {
+        router.push('/');
+    }
+  }, [user, isUserLoading, router]);
+  
+  // Zeigt einen Ladezustand an, während der Nutzerstatus geprüft wird.
+  if (isUserLoading || user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Siren className="h-12 w-12 animate-pulse text-primary" />
       </div>
     );
   }
-  
-  if (user) {
-     router.push('/');
-     return (
-        <div className="flex min-h-screen items-center justify-center">
-            <Siren className="h-12 w-12 animate-pulse text-primary" />
-        </div>
-     );
-  }
 
+  // Nur wenn der Nutzer nicht angemeldet ist, die Login-Maske anzeigen.
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-sm">
