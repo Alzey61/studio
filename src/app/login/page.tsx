@@ -2,12 +2,11 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Siren, LogIn, ShieldCheck } from 'lucide-react';
+import { Siren, LogIn } from 'lucide-react';
 import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
-  User,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { useUser, useFirebaseApp, useFirestore } from '@/firebase';
@@ -21,7 +20,15 @@ import {
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 
-const ADMIN_EMAIL = "jali.zeytin@gmail.com";
+// --- Zentrale Admin-Liste ---
+// Fügen Sie hier die E-Mail-Adressen der 5 Administratoren hinzu.
+const ADMIN_EMAILS = [
+    "jali.zeytin@gmail.com", 
+    // "admin2@example.com",
+    // "admin3@example.com",
+    // "admin4@example.com",
+    // "admin5@example.com",
+];
 
 export default function LoginPage() {
   const firebaseApp = useFirebaseApp();
@@ -30,52 +37,44 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleSignIn = async (isAdminLogin: boolean) => {
+  const handleGoogleSignIn = async () => {
     const auth = getAuth(firebaseApp);
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
       const loggedInUser = result.user;
 
-      // Admin Login Path
-      if (isAdminLogin) {
-        if (loggedInUser.email !== ADMIN_EMAIL) {
-          // If email does not match, sign out and show error
-          await auth.signOut();
-          toast({
+      if (!loggedInUser.email) {
+         toast({
             variant: 'destructive',
-            title: 'Zugriff verweigert',
-            description: 'Diese E-Mail-Adresse ist nicht als Administrator autorisiert.',
+            title: 'Anmeldung fehlgeschlagen',
+            description: 'Für die Anmeldung wird eine E-Mail-Adresse benötigt.',
           });
+          await auth.signOut();
           return;
-        }
-        // If email matches, proceed to set role as admin
-        const userDocRef = doc(firestore, 'users', loggedInUser.uid);
+      }
+
+      const userDocRef = doc(firestore, 'users', loggedInUser.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      // Bestimme die Rolle basierend auf der Admin-Liste
+      const role = ADMIN_EMAILS.includes(loggedInUser.email) ? 'admin' : 'employee';
+
+      if (!userDoc.exists()) {
+        // Nutzer existiert nicht, neu erstellen mit der ermittelten Rolle
         await setDoc(userDocRef, {
           uid: loggedInUser.uid,
           email: loggedInUser.email,
           displayName: loggedInUser.displayName,
           photoURL: loggedInUser.photoURL,
-          role: 'admin',
-        }, { merge: true }); // Use merge to create or update
-        
+          role: role,
+        });
       } else {
-        // Employee Login Path
-        const userDocRef = doc(firestore, 'users', loggedInUser.uid);
-        const userDoc = await getDoc(userDocRef);
-
-        if (!userDoc.exists()) {
-          // If user does not exist, create with employee role
-          await setDoc(userDocRef, {
-            uid: loggedInUser.uid,
-            email: loggedInUser.email,
-            displayName: loggedInUser.displayName,
-            photoURL: loggedInUser.photoURL,
-            role: 'employee',
-          });
+        // Nutzer existiert, Rolle überprüfen und ggf. aktualisieren
+        const currentRole = userDoc.data()?.role;
+        if (currentRole !== role) {
+           await setDoc(userDocRef, { role: role }, { merge: true });
         }
-        // If user already exists, we don't change their role on employee login.
-        // This prevents an admin from accidentally demoting themselves.
       }
 
       router.push('/');
@@ -116,25 +115,17 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl">Rettungsdienst Aurich</CardTitle>
           <CardDescription>
-            Bitte wählen Sie Ihre Anmeldeoption.
+            Melden Sie sich mit Ihrem Google-Konto an.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Button
-            onClick={() => handleSignIn(true)}
+           <Button
+            onClick={handleGoogleSignIn}
             className="w-full"
             variant="default"
           >
-            <ShieldCheck className="mr-2 h-4 w-4" />
-            Als Admin anmelden
-          </Button>
-          <Button
-            onClick={() => handleSignIn(false)}
-            className="w-full"
-            variant="outline"
-          >
             <LogIn className="mr-2 h-4 w-4" />
-            Als Mitarbeiter anmelden
+            Anmelden mit Google
           </Button>
         </CardContent>
       </Card>
