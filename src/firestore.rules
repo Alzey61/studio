@@ -18,23 +18,23 @@ service cloud.firestore {
 
     match /vehicles/{vehicleId} {
       // Admins can do anything
-      allow read, write: if isAdmin();
-      // Signed-in users can read vehicles and create/update defects
+      allow write: if isAdmin();
+      // Any signed-in user can read vehicle data
       allow read: if isSignedIn();
-      // Allow non-admins to update vehicles, but not delete them.
-      // This is necessary for adding/updating defects.
-      allow create, update: if isSignedIn();
+      // Employees can only update vehicles if they are only changing the 'defects' field
+      allow update: if isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['defects']);
     }
     
     match /users/{userId} {
-      // User can create their own profile
+      // A user can create their own profile upon first sign-in
       allow create: if request.auth.uid == userId;
-      // User can read and update their own profile
-      allow get, update: if request.auth.uid == userId;
-      // Admins can read and list any user's profile (to change roles)
+      // A user can read their own profile
+      allow get: if request.auth.uid == userId;
+      // An admin can list all user profiles
       allow list: if isAdmin();
-      // Admins can also update any user's profile
-      allow update: if isAdmin();
+      // An admin can update any user's profile (e.g., to change their role)
+      // A user can also update their own profile (specifically for the admin promotion flow)
+      allow update: if isAdmin() || request.auth.uid == userId;
     }
   }
 }

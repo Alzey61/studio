@@ -78,14 +78,12 @@ const getStatusDetails = (dateString: string) => {
 const DefectList = ({
   title,
   defects,
-  canManage,
   isAdmin,
   onToggle,
   onDelete,
 }: {
   title: string;
   defects: Defect[];
-  canManage: boolean;
   isAdmin: boolean;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
@@ -138,7 +136,7 @@ const DefectList = ({
                   {defect.description}
                 </label>
               </div>
-              {canManage && !defect.isResolved ? (
+              {isAdmin && !defect.isResolved ? (
                 <Button
                   variant="ghost"
                   size="icon"
@@ -178,7 +176,7 @@ export default function VehicleDetailPage() {
   );
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
   const isAdmin = userProfile?.role === 'admin';
-  const canManageDefects = !!user; // Any signed in user can manage defects
+  const canAddDefects = !!user; // Any signed in user can add defects
 
   const { getVehicleById, updateVehicle, isLoading } = useVehicles();
   const [vehicle, setVehicle] = React.useState<Vehicle | undefined | null>(undefined);
@@ -236,7 +234,7 @@ export default function VehicleDetailPage() {
     category: DefectCategory,
     severity: DefectSeverity
   ) => {
-    if (!canManageDefects) return;
+    if (!canAddDefects) return;
     const newDefect: Defect = {
       id: uuidv4(),
       description,
@@ -267,7 +265,7 @@ export default function VehicleDetailPage() {
   };
 
   const handleDeleteDefect = (defectId: string) => {
-    if (!canManageDefects) return;
+    if (!isAdmin) return;
     const updatedDefects = vehicle.defects.filter((d) => d.id !== defectId);
     updateVehicle(vehicle.id, { ...vehicle, defects: updatedDefects });
   };
@@ -360,15 +358,14 @@ export default function VehicleDetailPage() {
                 <Card>
                   <CardHeader>
                     <CardTitle>Mängel verwalten</CardTitle>
-                      {canManageDefects && (
+                      {canAddDefects && (
                       <CardDescription>
-                        Fügen Sie hier neue Mängel hinzu oder verwalten Sie
-                        bestehende.
+                        Fügen Sie hier neue Mängel hinzu.
                       </CardDescription>
                       )}
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    {canManageDefects && <DefectForm onAddDefect={handleAddDefect} />}
+                    {canAddDefects && <DefectForm onAddDefect={handleAddDefect} />}
 
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -394,7 +391,6 @@ export default function VehicleDetailPage() {
                         <DefectList
                           title="Aktive Mängel"
                           defects={vehicleDefects.active}
-                          canManage={canManageDefects}
                           isAdmin={isAdmin}
                           onToggle={handleToggleDefect}
                           onDelete={handleDeleteDefect}
@@ -402,7 +398,6 @@ export default function VehicleDetailPage() {
                         <DefectList
                           title="Behobene Mängel"
                           defects={vehicleDefects.resolved}
-                          canManage={canManageDefects}
                           isAdmin={isAdmin}
                           onToggle={handleToggleDefect}
                           onDelete={handleDeleteDefect}
@@ -415,7 +410,6 @@ export default function VehicleDetailPage() {
                         <DefectList
                           title="Aktive Mängel"
                           defects={superstructureDefects.active}
-                          canManage={canManageDefects}
                           isAdmin={isAdmin}
                           onToggle={handleToggleDefect}
                           onDelete={handleDeleteDefect}
@@ -423,7 +417,6 @@ export default function VehicleDetailPage() {
                         <DefectList
                           title="Behobene Mängel"
                           defects={superstructureDefects.resolved}
-                          canManage={canManageDefects}
                           isAdmin={isAdmin}
                           onToggle={handleToggleDefect}
                           onDelete={handleDeleteDefect}
