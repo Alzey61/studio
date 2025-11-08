@@ -2,12 +2,11 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { PlusCircle, Siren, Search } from 'lucide-react';
+import { Siren, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import type { Vehicle, UserProfile } from '@/lib/types';
 import { useVehicles } from '@/context/vehicle-context';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { VehicleCard } from '@/components/vehicle-card';
 import { VehicleForm } from '@/components/vehicle-form';
@@ -22,6 +21,7 @@ import { isOperational } from '@/lib/utils';
 import { useUser, useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { doc } from 'firebase/firestore';
+import { Header } from '@/components/header';
 
 export type StatusFilter =
   | 'all'
@@ -130,25 +130,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen w-full flex-col">
-      <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
-        <nav className="flex w-full flex-row items-center justify-between gap-6 text-lg font-medium md:gap-5 md:text-sm lg:gap-6">
-          <a
-            href="#"
-            className="flex items-center gap-2 text-lg font-semibold md:text-base"
-          >
-            <Siren className="h-7 w-7 text-primary" />
-            <span className="text-xl font-bold text-white">
-              Rettungsdienst Aurich
-            </span>
-          </a>
-          {isAdmin && (
-            <Button onClick={handleAddVehicle} size="sm">
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Fahrzeug hinzufügen
-            </Button>
-          )}
-        </nav>
-      </header>
+      <Header onAddVehicle={handleAddVehicle} showAddVehicleButton={true} />
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <VehicleSummary
           vehicles={vehicles || []}

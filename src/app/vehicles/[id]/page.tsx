@@ -201,26 +201,24 @@ export default function VehicleDetailPage() {
 
   if (isLoading || isUserLoading || isProfileLoading || vehicle === undefined) {
     return (
-        <div className="container mx-auto p-4 md:p-8">
-            <div className="grid gap-8 lg:grid-cols-3">
-                <div className="lg:col-span-2">
-                    <Card>
-                        <CardHeader>
-                            <Skeleton className="h-8 w-1/2" />
-                            <Skeleton className="h-6 w-1/3" />
-                        </CardHeader>
-                        <CardContent>
-                            <Skeleton className="aspect-video w-full" />
-                        </CardContent>
-                    </Card>
-                </div>
-                 <div className="lg:col-span-1 space-y-6">
-                    <Card>
-                        <CardHeader><CardTitle>Status</CardTitle></CardHeader>
-                        <CardContent><Skeleton className="h-20 w-full" /></CardContent>
-                    </Card>
-                 </div>
+        <div className="grid gap-8 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+                <Card>
+                    <CardHeader>
+                        <Skeleton className="h-8 w-1/2" />
+                        <Skeleton className="h-6 w-1/3" />
+                    </CardHeader>
+                    <CardContent>
+                        <Skeleton className="aspect-video w-full" />
+                    </CardContent>
+                </Card>
             </div>
+             <div className="lg:col-span-1 space-y-6">
+                <Card>
+                    <CardHeader><CardTitle>Status</CardTitle></CardHeader>
+                    <CardContent><Skeleton className="h-20 w-full" /></CardContent>
+                </Card>
+             </div>
         </div>
     );
   }
@@ -326,226 +324,224 @@ export default function VehicleDetailPage() {
   ).length;
 
   return (
-    <div className="container mx-auto p-4 md:p-8">
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-3xl font-bold">
-                {vehicle.name}
-              </CardTitle>
-              <CardDescription className="text-lg">
-                {vehicle.type} -{' '}
-                <span className="font-mono text-base">
-                  {vehicle.licensePlate}
-                </span>
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {imageInfo && (
-                <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-lg">
-                  <Image
-                    src={imageInfo.imageUrl}
-                    alt={imageInfo.description}
-                    fill
-                    className="object-cover"
-                    data-ai-hint={imageInfo.imageHint}
-                  />
-                </div>
-              )}
+    <div className="grid gap-8 lg:grid-cols-3">
+      <div className="lg:col-span-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-3xl font-bold">
+              {vehicle.name}
+            </CardTitle>
+            <CardDescription className="text-lg">
+              {vehicle.type} -{' '}
+              <span className="font-mono text-base">
+                {vehicle.licensePlate}
+              </span>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {imageInfo && (
+              <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-lg">
+                <Image
+                  src={imageInfo.imageUrl}
+                  alt={imageInfo.description}
+                  fill
+                  className="object-cover"
+                  data-ai-hint={imageInfo.imageHint}
+                />
+              </div>
+            )}
 
-              <Tabs defaultValue="defects">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="defects">Mängel</TabsTrigger>
-                  <TabsTrigger value="maintenance">Wartung</TabsTrigger>
-                </TabsList>
-                <TabsContent value="defects" className="mt-4">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Mängel verwalten</CardTitle>
-                       {canManageDefects && (
-                        <CardDescription>
-                          Fügen Sie hier neue Mängel hinzu oder verwalten Sie
-                          bestehende.
-                        </CardDescription>
-                       )}
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      {canManageDefects && <DefectForm onAddDefect={handleAddDefect} />}
-
-                      <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                          type="search"
-                          placeholder="Mängel suchen..."
-                          className="w-full rounded-lg bg-background pl-9"
-                          value={defectSearchTerm}
-                          onChange={(e) => setDefectSearchTerm(e.target.value)}
-                        />
-                      </div>
-
-                      <Tabs defaultValue="vehicle" className="w-full">
-                        <TabsList className="grid w-full grid-cols-2">
-                          <TabsTrigger value="vehicle">
-                            {defectCategoryLabels.vehicle}
-                          </TabsTrigger>
-                          <TabsTrigger value="superstructure">
-                            {defectCategoryLabels.superstructure}
-                          </TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="vehicle" className="mt-4 space-y-6">
-                          <DefectList
-                            title="Aktive Mängel"
-                            defects={vehicleDefects.active}
-                            canManage={canManageDefects}
-                            isAdmin={isAdmin}
-                            onToggle={handleToggleDefect}
-                            onDelete={handleDeleteDefect}
-                          />
-                          <DefectList
-                            title="Behobene Mängel"
-                            defects={vehicleDefects.resolved}
-                            canManage={canManageDefects}
-                            isAdmin={isAdmin}
-                            onToggle={handleToggleDefect}
-                            onDelete={handleDeleteDefect}
-                          />
-                        </TabsContent>
-                        <TabsContent
-                          value="superstructure"
-                          className="mt-4 space-y-6"
-                        >
-                          <DefectList
-                            title="Aktive Mängel"
-                            defects={superstructureDefects.active}
-                            canManage={canManageDefects}
-                            isAdmin={isAdmin}
-                            onToggle={handleToggleDefect}
-                            onDelete={handleDeleteDefect}
-                          />
-                          <DefectList
-                            title="Behobene Mängel"
-                            defects={superstructureDefects.resolved}
-                            canManage={canManageDefects}
-                            isAdmin={isAdmin}
-                            onToggle={handleToggleDefect}
-                            onDelete={handleDeleteDefect}
-                          />
-                        </TabsContent>
-                      </Tabs>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-                <TabsContent value="maintenance" className="mt-4">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Wartungsübersicht</CardTitle>
-                      {isAdmin && (
-                        <CardDescription>
-                          Bearbeiten Sie die Fälligkeitsdaten für die Wartung.
-                        </CardDescription>
+            <Tabs defaultValue="defects">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="defects">Mängel</TabsTrigger>
+                <TabsTrigger value="maintenance">Wartung</TabsTrigger>
+              </TabsList>
+              <TabsContent value="defects" className="mt-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Mängel verwalten</CardTitle>
+                      {canManageDefects && (
+                      <CardDescription>
+                        Fügen Sie hier neue Mängel hinzu oder verwalten Sie
+                        bestehende.
+                      </CardDescription>
                       )}
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                      {maintenanceItems.map((item) => {
-                        const { label, className, icon } = getStatusDetails(
-                          item.date
-                        );
-                        return (
-                          <div
-                            key={item.key}
-                            className="flex items-center justify-between rounded-md border p-3"
-                          >
-                            <div className="flex items-center gap-3">
-                              <item.Icon className="h-6 w-6 text-muted-foreground" />
-                              <span className="font-semibold">{item.label}</span>
-                            </div>
-                            <div className="flex items-center gap-4">
-                              <div className="text-right">
-                                <div
-                                  className={cn(
-                                    'flex items-center gap-2 font-bold',
-                                    className
-                                  )}
-                                >
-                                  {icon}
-                                  <span>{label}</span>
-                                </div>
-                                <p className="text-sm text-muted-foreground">
-                                  Fällig am{' '}
-                                  {item.date ? format(
-                                    parseISO(item.date),
-                                    'dd. MMMM yyyy',
-                                    { locale: de }
-                                  ) : 'N/A'}
-                                </p>
-                              </div>
-                              {isAdmin && (
-                                <Popover>
-                                  <PopoverTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      className="h-8 w-8"
-                                    >
-                                      <Pencil className="h-4 w-4" />
-                                    </Button>
-                                  </PopoverTrigger>
-                                  <PopoverContent className="w-auto p-0">
-                                    <Calendar
-                                      mode="single"
-                                      selected={item.date ? parseISO(item.date) : undefined}
-                                      onSelect={(date) =>
-                                        handleDateChange(item.key, date)
-                                      }
-                                      initialFocus
-                                      locale={de}
-                                    />
-                                  </PopoverContent>
-                                </Popover>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
-        </div>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {canManageDefects && <DefectForm onAddDefect={handleAddDefect} />}
 
-        <div className="lg:col-span-1 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Status</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {totalActiveDefects > 0 ? (
-                <div className="flex items-center gap-3 rounded-lg border border-amber-500/50 bg-amber-500/10 p-4">
-                  <AlertTriangle className="h-8 w-8 text-amber-500" />
-                  <div>
-                    <p className="font-bold text-amber-500">Achtung</p>
-                    <p className="text-sm text-muted-foreground">
-                      {totalActiveDefects} aktive Mängel
-                    </p>
-                  </div>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        type="search"
+                        placeholder="Mängel suchen..."
+                        className="w-full rounded-lg bg-background pl-9"
+                        value={defectSearchTerm}
+                        onChange={(e) => setDefectSearchTerm(e.target.value)}
+                      />
+                    </div>
+
+                    <Tabs defaultValue="vehicle" className="w-full">
+                      <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="vehicle">
+                          {defectCategoryLabels.vehicle}
+                        </TabsTrigger>
+                        <TabsTrigger value="superstructure">
+                          {defectCategoryLabels.superstructure}
+                        </TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="vehicle" className="mt-4 space-y-6">
+                        <DefectList
+                          title="Aktive Mängel"
+                          defects={vehicleDefects.active}
+                          canManage={canManageDefects}
+                          isAdmin={isAdmin}
+                          onToggle={handleToggleDefect}
+                          onDelete={handleDeleteDefect}
+                        />
+                        <DefectList
+                          title="Behobene Mängel"
+                          defects={vehicleDefects.resolved}
+                          canManage={canManageDefects}
+                          isAdmin={isAdmin}
+                          onToggle={handleToggleDefect}
+                          onDelete={handleDeleteDefect}
+                        />
+                      </TabsContent>
+                      <TabsContent
+                        value="superstructure"
+                        className="mt-4 space-y-6"
+                      >
+                        <DefectList
+                          title="Aktive Mängel"
+                          defects={superstructureDefects.active}
+                          canManage={canManageDefects}
+                          isAdmin={isAdmin}
+                          onToggle={handleToggleDefect}
+                          onDelete={handleDeleteDefect}
+                        />
+                        <DefectList
+                          title="Behobene Mängel"
+                          defects={superstructureDefects.resolved}
+                          canManage={canManageDefects}
+                          isAdmin={isAdmin}
+                          onToggle={handleToggleDefect}
+                          onDelete={handleDeleteDefect}
+                        />
+                      </TabsContent>
+                    </Tabs>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              <TabsContent value="maintenance" className="mt-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Wartungsübersicht</CardTitle>
+                    {isAdmin && (
+                      <CardDescription>
+                        Bearbeiten Sie die Fälligkeitsdaten für die Wartung.
+                      </CardDescription>
+                    )}
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    {maintenanceItems.map((item) => {
+                      const { label, className, icon } = getStatusDetails(
+                        item.date
+                      );
+                      return (
+                        <div
+                          key={item.key}
+                          className="flex items-center justify-between rounded-md border p-3"
+                        >
+                          <div className="flex items-center gap-3">
+                            <item.Icon className="h-6 w-6 text-muted-foreground" />
+                            <span className="font-semibold">{item.label}</span>
+                          </div>
+                          <div className="flex items-center gap-4">
+                            <div className="text-right">
+                              <div
+                                className={cn(
+                                  'flex items-center gap-2 font-bold',
+                                  className
+                                )}
+                              >
+                                {icon}
+                                <span>{label}</span>
+                              </div>
+                              <p className="text-sm text-muted-foreground">
+                                Fällig am{' '}
+                                {item.date ? format(
+                                  parseISO(item.date),
+                                  'dd. MMMM yyyy',
+                                  { locale: de }
+                                ) : 'N/A'}
+                              </p>
+                            </div>
+                            {isAdmin && (
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                  >
+                                    <Pencil className="h-4 w-4" />
+                                  </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                  <Calendar
+                                    mode="single"
+                                    selected={item.date ? parseISO(item.date) : undefined}
+                                    onSelect={(date) =>
+                                      handleDateChange(item.key, date)
+                                    }
+                                    initialFocus
+                                    locale={de}
+                                  />
+                                </PopoverContent>
+                              </Popover>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="lg:col-span-1 space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Status</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {totalActiveDefects > 0 ? (
+              <div className="flex items-center gap-3 rounded-lg border border-amber-500/50 bg-amber-500/10 p-4">
+                <AlertTriangle className="h-8 w-8 text-amber-500" />
+                <div>
+                  <p className="font-bold text-amber-500">Achtung</p>
+                  <p className="text-sm text-muted-foreground">
+                    {totalActiveDefects} aktive Mängel
+                  </p>
                 </div>
-              ) : (
-                <div className="flex items-center gap-3 rounded-lg border border-green-500/50 bg-green-500/10 p-4">
-                  <CheckCircle className="h-8 w-8 text-green-500" />
-                  <div>
-                    <p className="font-bold text-green-500">Einsatzbereit</p>
-                    <p className="text-sm text-muted-foreground">
-                      Keine Mängel vorhanden
-                    </p>
-                  </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 rounded-lg border border-green-500/50 bg-green-500/10 p-4">
+                <CheckCircle className="h-8 w-8 text-green-500" />
+                <div>
+                  <p className="font-bold text-green-500">Einsatzbereit</p>
+                  <p className="text-sm text-muted-foreground">
+                    Keine Mängel vorhanden
+                  </p>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
