@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if a user is signed in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper function to get the role of the current user
+    function getUserRole(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
+    }
+
+    // Helper function to check if the current user is an admin
+    function isAdmin() {
+      return isSignedIn() && getUserRole(request.auth.uid) == 'admin';
+    }
+
+    match /vehicles/{vehicleId} {
+      // Admins can do anything
+      allow read, write: if isAdmin();
+      // Signed-in users can read vehicles and create/update defects
+      allow read: if isSignedIn();
+      // Allow non-admins to update vehicles, but not delete them.
+      // This is necessary for adding/updating defects.
+      allow create, update: if isSignedIn();
+    }
+    
+    match /users/{userId} {
+      // User can create their own profile
+      allow create: if request.auth.uid == userId;
+      // User can read and update their own profile
+      allow get, update: if request.auth.uid == userId;
+      // Admins can read and list any user's profile (to change roles)
+      allow list: if isAdmin();
+      // Admins can also update any user's profile
+      allow update: if isAdmin();
+    }
+  }
+}

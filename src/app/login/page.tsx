@@ -10,7 +10,7 @@ import {
   User,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { useUser, useFirebaseApp, useFirestore } from '@/firebase';
+import { useUser, useFirebaseApp, useFirestore, errorEmitter, FirestorePermissionError, setDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -42,36 +42,36 @@ export default function LoginPage() {
     }
     const userDocRef = doc(firestore, 'users', user.uid);
     try {
-      // First, check if the document exists.
       const userDoc = await getDoc(userDocRef);
       if (userDoc.exists()) {
-        // If it exists, update it.
-        await updateDoc(userDocRef, { role: 'admin' });
+        updateDocumentNonBlocking(userDocRef, { role: 'admin' });
       } else {
-        // If it doesn't exist, create it with the admin role.
-        await setDoc(userDocRef, {
+        setDocumentNonBlocking(userDocRef, {
           uid: user.uid,
           email: user.email,
           displayName: user.displayName,
           photoURL: user.photoURL,
           role: 'admin',
-        });
+        }, { merge: true });
       }
-      
       toast({
         title: 'Erfolg!',
         description: 'Sie sind jetzt Administrator. Die Seite wird neu geladen.',
       });
-      // Reload the page to apply the new role
       setTimeout(() => window.location.reload(), 1500);
+    } catch (error: any) {
+        const permissionError = new FirestorePermissionError({
+          path: userDocRef.path,
+          operation: 'update',
+          requestResourceData: { role: 'admin' },
+        });
+        errorEmitter.emit('permission-error', permissionError);
 
-    } catch (error) {
-      console.error("Error making admin: ", error);
-      toast({
-        variant: 'destructive',
-        title: 'Fehler',
-        description: 'Die Rolle konnte nicht aktualisiert werden.',
-      });
+        toast({
+            variant: 'destructive',
+            title: 'Fehler',
+            description: 'Die Rolle konnte nicht aktualisiert werden.',
+        });
     }
   };
 
