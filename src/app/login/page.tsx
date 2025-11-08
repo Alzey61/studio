@@ -31,38 +31,48 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  // React.useEffect(() => {
-  //   if (!isUserLoading && user) {
-  //     router.push('/');
-  //   }
-  // }, [user, isUserLoading, router]);
-  
   const handleMakeAdmin = async () => {
-      if (!user) {
-          toast({
-              variant: 'destructive',
-              title: 'Nicht angemeldet',
-              description: 'Bitte melden Sie sich zuerst an, um Admin zu werden.',
-          });
-          return;
-      }
-      const userDocRef = doc(firestore, 'users', user.uid);
-      try {
+    if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Nicht angemeldet',
+        description: 'Bitte melden Sie sich zuerst an, um Admin zu werden.',
+      });
+      return;
+    }
+    const userDocRef = doc(firestore, 'users', user.uid);
+    try {
+      // First, check if the document exists.
+      const userDoc = await getDoc(userDocRef);
+      if (userDoc.exists()) {
+        // If it exists, update it.
         await updateDoc(userDocRef, { role: 'admin' });
-        toast({
-            title: 'Erfolg!',
-            description: 'Sie sind jetzt Administrator. Die Seite wird neu geladen.',
+      } else {
+        // If it doesn't exist, create it with the admin role.
+        await setDoc(userDocRef, {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+          photoURL: user.photoURL,
+          role: 'admin',
         });
-        // Reload the page to apply the new role
-        setTimeout(() => window.location.reload(), 1500);
-      } catch (error) {
-          console.error("Error making admin: ", error);
-          toast({
-              variant: 'destructive',
-              title: 'Fehler',
-              description: 'Die Rolle konnte nicht aktualisiert werden.',
-          });
       }
+      
+      toast({
+        title: 'Erfolg!',
+        description: 'Sie sind jetzt Administrator. Die Seite wird neu geladen.',
+      });
+      // Reload the page to apply the new role
+      setTimeout(() => window.location.reload(), 1500);
+
+    } catch (error) {
+      console.error("Error making admin: ", error);
+      toast({
+        variant: 'destructive',
+        title: 'Fehler',
+        description: 'Die Rolle konnte nicht aktualisiert werden.',
+      });
+    }
   };
 
   const handleGoogleSignIn = async () => {
@@ -86,9 +96,7 @@ export default function LoginPage() {
           role: 'employee', // Default role for new users
         });
       }
-
-      // Do not redirect automatically. Let the user decide.
-      // router.push('/');
+      // Do not redirect. Stay on this page.
     } catch (error) {
       console.error('Error during Google sign-in:', error);
       toast({
@@ -109,32 +117,32 @@ export default function LoginPage() {
   }
   
   if (user) {
-      return (
-         <div className="flex min-h-screen items-center justify-center bg-background p-4">
-            <Card className="w-full max-w-sm">
-                <CardHeader className="text-center">
-                    <div className="mx-auto mb-4 flex justify-center">
-                        <Siren className="h-12 w-12 text-primary" />
-                    </div>
-                    <CardTitle className="text-2xl">Angemeldet</CardTitle>
-                    <CardDescription>
-                        Sie sind als {user.email} angemeldet.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-4">
-                     {user.email === ADMIN_EMAIL && (
-                        <Button onClick={handleMakeAdmin}>
-                            <ShieldCheck className="mr-2 h-4 w-4" />
-                            Zum Admin machen
-                        </Button>
-                    )}
-                    <Button onClick={() => router.push('/')} variant="outline">
-                        Weiter zum Dashboard
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
-      );
+    return (
+       <div className="flex min-h-screen items-center justify-center bg-background p-4">
+          <Card className="w-full max-w-sm">
+              <CardHeader className="text-center">
+                  <div className="mx-auto mb-4 flex justify-center">
+                      <Siren className="h-12 w-12 text-primary" />
+                  </div>
+                  <CardTitle className="text-2xl">Angemeldet</CardTitle>
+                  <CardDescription>
+                      Sie sind als {user.email} angemeldet.
+                  </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                   {user.email === ADMIN_EMAIL && (
+                      <Button onClick={handleMakeAdmin}>
+                          <ShieldCheck className="mr-2 h-4 w-4" />
+                          Zum Admin machen
+                      </Button>
+                  )}
+                  <Button onClick={() => router.push('/')} variant="outline">
+                      Weiter zum Dashboard
+                  </Button>
+              </CardContent>
+          </Card>
+      </div>
+    );
   }
 
   return (
