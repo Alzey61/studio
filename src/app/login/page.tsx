@@ -37,34 +37,45 @@ export default function LoginPage() {
       const result = await signInWithPopup(auth, provider);
       const loggedInUser = result.user;
 
-      if (isAdminLogin && loggedInUser.email !== ADMIN_EMAIL) {
-        await auth.signOut();
-        toast({
-          variant: 'destructive',
-          title: 'Zugriff verweigert',
-          description: 'Diese E-Mail-Adresse ist nicht als Administrator autorisiert.',
-        });
-        return;
-      }
-      
-      const userDocRef = doc(firestore, 'users', loggedInUser.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      const role = isAdminLogin ? 'admin' : 'employee';
-
-      if (!userDoc.exists()) {
+      // Admin Login Path
+      if (isAdminLogin) {
+        if (loggedInUser.email !== ADMIN_EMAIL) {
+          // If email does not match, sign out and show error
+          await auth.signOut();
+          toast({
+            variant: 'destructive',
+            title: 'Zugriff verweigert',
+            description: 'Diese E-Mail-Adresse ist nicht als Administrator autorisiert.',
+          });
+          return;
+        }
+        // If email matches, proceed to set role as admin
+        const userDocRef = doc(firestore, 'users', loggedInUser.uid);
         await setDoc(userDocRef, {
           uid: loggedInUser.uid,
           email: loggedInUser.email,
           displayName: loggedInUser.displayName,
           photoURL: loggedInUser.photoURL,
-          role: role,
-        });
+          role: 'admin',
+        }, { merge: true }); // Use merge to create or update
+        
       } else {
-        // If user exists, but logs in as admin, update their role.
-        if (isAdminLogin && userDoc.data().role !== 'admin') {
-           await setDoc(userDocRef, { role: 'admin' }, { merge: true });
+        // Employee Login Path
+        const userDocRef = doc(firestore, 'users', loggedInUser.uid);
+        const userDoc = await getDoc(userDocRef);
+
+        if (!userDoc.exists()) {
+          // If user does not exist, create with employee role
+          await setDoc(userDocRef, {
+            uid: loggedInUser.uid,
+            email: loggedInUser.email,
+            displayName: loggedInUser.displayName,
+            photoURL: loggedInUser.photoURL,
+            role: 'employee',
+          });
         }
+        // If user already exists, we don't change their role on employee login.
+        // This prevents an admin from accidentally demoting themselves.
       }
 
       router.push('/');
