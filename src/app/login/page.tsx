@@ -9,7 +9,7 @@ import {
   signInWithPopup,
   User,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { useUser, useFirebaseApp, useFirestore, errorEmitter, FirestorePermissionError, setDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -46,6 +46,7 @@ export default function LoginPage() {
       if (userDoc.exists()) {
         updateDocumentNonBlocking(userDocRef, { role: 'admin' });
       } else {
+        // This case should ideally not happen if login flow is correct, but as a fallback:
         setDocumentNonBlocking(userDocRef, {
           uid: user.uid,
           email: user.email,
