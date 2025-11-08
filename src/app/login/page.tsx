@@ -22,7 +22,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 
 // TEMPORARY: Define the admin email address here.
-const ADMIN_EMAIL = "admin@example.com";
+const ADMIN_EMAIL = "jali.zeytin@gmail.com";
 
 export default function LoginPage() {
   const firebaseApp = useFirebaseApp();
