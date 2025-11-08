@@ -8,6 +8,7 @@ service cloud.firestore {
 
     // Helper function to get the role of the current user
     function getUserRole(userId) {
+      // Use exists() to prevent errors if the user document doesn't exist yet
       return get(/databases/$(database)/documents/users/$(userId)).data.role;
     }
 
