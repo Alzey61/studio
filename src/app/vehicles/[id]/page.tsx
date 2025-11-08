@@ -17,6 +17,7 @@ import {
   Pencil,
   Search,
 } from 'lucide-react';
+import { doc } from 'firebase/firestore';
 
 import { useVehicles } from '@/context/vehicle-context';
 import {
@@ -25,6 +26,7 @@ import {
   type DefectCategory,
   defectCategoryLabels,
   type DefectSeverity,
+  type UserProfile,
 } from '@/lib/types';
 import placeholderData from '@/lib/placeholder-images.json';
 import { cn } from '@/lib/utils';
@@ -46,7 +48,7 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
-import { useUser } from '@/firebase';
+import { useUser, useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const getStatusDetails = (dateString: string) => {
@@ -76,11 +78,13 @@ const getStatusDetails = (dateString: string) => {
 const DefectList = ({
   title,
   defects,
+  isAdmin,
   onToggle,
   onDelete,
 }: {
   title: string;
   defects: Defect[];
+  isAdmin: boolean;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
 }) => {
@@ -119,7 +123,8 @@ const DefectList = ({
                 <Checkbox
                   id={defectId}
                   checked={defect.isResolved}
-                  onCheckedChange={() => onToggle(defect.id)}
+                  onCheckedChange={() => isAdmin && onToggle(defect.id)}
+                  disabled={!isAdmin}
                 />
                 <label
                   htmlFor={defectId}
@@ -131,16 +136,7 @@ const DefectList = ({
                   {defect.description}
                 </label>
               </div>
-              {defect.isResolved ? (
-                <span className="text-xs text-muted-foreground">
-                  Behoben am{' '}
-                  {defect.resolvedAt
-                    ? format(parseISO(defect.resolvedAt), 'dd.MM.yy', {
-                        locale: de,
-                      })
-                    : ''}
-                </span>
-              ) : (
+              {isAdmin && !defect.isResolved ? (
                 <Button
                   variant="ghost"
                   size="icon"
@@ -149,7 +145,16 @@ const DefectList = ({
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
-              )}
+              ) : defect.isResolved ? (
+                <span className="text-xs text-muted-foreground">
+                  Behoben am{' '}
+                  {defect.resolvedAt
+                    ? format(parseISO(defect.resolvedAt), 'dd.MM.yy', {
+                        locale: de,
+                      })
+                    : ''}
+                </span>
+              ) : null}
             </li>
           );
         })}
@@ -164,6 +169,14 @@ export default function VehicleDetailPage() {
   const router = useRouter();
 
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+  const isAdmin = userProfile?.role === 'admin';
+
   const { getVehicleById, updateVehicle, isLoading } = useVehicles();
   const [vehicle, setVehicle] = React.useState<Vehicle | undefined | null>(undefined);
 
@@ -183,7 +196,7 @@ export default function VehicleDetailPage() {
 
   const [defectSearchTerm, setDefectSearchTerm] = React.useState('');
 
-  if (isLoading || isUserLoading || vehicle === undefined) {
+  if (isLoading || isUserLoading || isProfileLoading || vehicle === undefined) {
     return (
         <div className="container mx-auto p-4 md:p-8">
             <div className="grid gap-8 lg:grid-cols-3">
@@ -222,6 +235,7 @@ export default function VehicleDetailPage() {
     category: DefectCategory,
     severity: DefectSeverity
   ) => {
+    if (!isAdmin) return;
     const newDefect: Defect = {
       id: uuidv4(),
       description,
@@ -238,6 +252,7 @@ export default function VehicleDetailPage() {
   };
 
   const handleToggleDefect = (defectId: string) => {
+    if (!isAdmin) return;
     const updatedDefects = vehicle.defects.map((d) =>
       d.id === defectId
         ? {
@@ -251,6 +266,7 @@ export default function VehicleDetailPage() {
   };
 
   const handleDeleteDefect = (defectId: string) => {
+    if (!isAdmin) return;
     const updatedDefects = vehicle.defects.filter((d) => d.id !== defectId);
     updateVehicle(vehicle.id, { ...vehicle, defects: updatedDefects });
   };
@@ -259,7 +275,7 @@ export default function VehicleDetailPage() {
     field: 'tuv' | 'service' | 'tires',
     date: Date | undefined
   ) => {
-    if (date) {
+    if (date && isAdmin) {
       updateVehicle(vehicle.id, { ...vehicle, [field]: date.toISOString() });
     }
   };
@@ -344,13 +360,15 @@ export default function VehicleDetailPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle>Mängel verwalten</CardTitle>
-                      <CardDescription>
-                        Fügen Sie hier neue Mängel hinzu oder verwalten Sie
-                        bestehende.
-                      </CardDescription>
+                       {isAdmin && (
+                        <CardDescription>
+                          Fügen Sie hier neue Mängel hinzu oder verwalten Sie
+                          bestehende.
+                        </CardDescription>
+                       )}
                     </CardHeader>
                     <CardContent className="space-y-6">
-                      <DefectForm onAddDefect={handleAddDefect} />
+                      {isAdmin && <DefectForm onAddDefect={handleAddDefect} />}
 
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -376,12 +394,14 @@ export default function VehicleDetailPage() {
                           <DefectList
                             title="Aktive Mängel"
                             defects={vehicleDefects.active}
+                            isAdmin={isAdmin}
                             onToggle={handleToggleDefect}
                             onDelete={handleDeleteDefect}
                           />
                           <DefectList
                             title="Behobene Mängel"
                             defects={vehicleDefects.resolved}
+                            isAdmin={isAdmin}
                             onToggle={handleToggleDefect}
                             onDelete={handleDeleteDefect}
                           />
@@ -393,12 +413,14 @@ export default function VehicleDetailPage() {
                           <DefectList
                             title="Aktive Mängel"
                             defects={superstructureDefects.active}
+                            isAdmin={isAdmin}
                             onToggle={handleToggleDefect}
                             onDelete={handleDeleteDefect}
                           />
                           <DefectList
                             title="Behobene Mängel"
                             defects={superstructureDefects.resolved}
+                            isAdmin={isAdmin}
                             onToggle={handleToggleDefect}
                             onDelete={handleDeleteDefect}
                           />
@@ -411,9 +433,11 @@ export default function VehicleDetailPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle>Wartungsübersicht</CardTitle>
-                      <CardDescription>
-                        Bearbeiten Sie die Fälligkeitsdaten für die Wartung.
-                      </CardDescription>
+                      {isAdmin && (
+                        <CardDescription>
+                          Bearbeiten Sie die Fälligkeitsdaten für die Wartung.
+                        </CardDescription>
+                      )}
                     </CardHeader>
                     <CardContent className="space-y-2">
                       {maintenanceItems.map((item) => {
@@ -449,28 +473,30 @@ export default function VehicleDetailPage() {
                                   ) : 'N/A'}
                                 </p>
                               </div>
-                              <Popover>
-                                <PopoverTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8"
-                                  >
-                                    <Pencil className="h-4 w-4" />
-                                  </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0">
-                                  <Calendar
-                                    mode="single"
-                                    selected={item.date ? parseISO(item.date) : undefined}
-                                    onSelect={(date) =>
-                                      handleDateChange(item.key, date)
-                                    }
-                                    initialFocus
-                                    locale={de}
-                                  />
-                                </PopoverContent>
-                              </Popover>
+                              {isAdmin && (
+                                <Popover>
+                                  <PopoverTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="h-8 w-8"
+                                    >
+                                      <Pencil className="h-4 w-4" />
+                                    </Button>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-auto p-0">
+                                    <Calendar
+                                      mode="single"
+                                      selected={item.date ? parseISO(item.date) : undefined}
+                                      onSelect={(date) =>
+                                        handleDateChange(item.key, date)
+                                      }
+                                      initialFocus
+                                      locale={de}
+                                    />
+                                  </PopoverContent>
+                                </Popover>
+                              )}
                             </div>
                           </div>
                         );

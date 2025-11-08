@@ -4,9 +4,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import { PlusCircle, Siren, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { collection } from 'firebase/firestore';
 
-import type { Vehicle } from '@/lib/types';
+import type { Vehicle, UserProfile } from '@/lib/types';
 import { useVehicles } from '@/context/vehicle-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,8 +19,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { isOperational } from '@/lib/utils';
-import { useUser, useFirestore, useCollection } from '@/firebase';
+import { useUser, useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
+import { doc } from 'firebase/firestore';
 
 export type StatusFilter =
   | 'all'
@@ -34,6 +34,13 @@ export default function Home() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+  const isAdmin = userProfile?.role === 'admin';
 
   const {
     vehicles,
@@ -100,7 +107,7 @@ export default function Home() {
       return true;
     });
 
-  if (isUserLoading || areVehiclesLoading || !user) {
+  if (isUserLoading || areVehiclesLoading || isProfileLoading) {
     return (
       <div className="flex min-h-screen w-full flex-col">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
@@ -134,10 +141,12 @@ export default function Home() {
               Rettungsdienst Aurich
             </span>
           </a>
-          <Button onClick={handleAddVehicle} size="sm">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Fahrzeug hinzufügen
-          </Button>
+          {isAdmin && (
+            <Button onClick={handleAddVehicle} size="sm">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Fahrzeug hinzufügen
+            </Button>
+          )}
         </nav>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
@@ -165,6 +174,7 @@ export default function Home() {
             >
               <VehicleCard
                 vehicle={vehicle}
+                isAdmin={isAdmin}
                 onEdit={handleEditVehicle}
                 onDelete={handleDeleteVehicle}
               />
@@ -173,22 +183,24 @@ export default function Home() {
         </div>
       </main>
 
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>
-              {editingVehicle
-                ? 'Fahrzeug bearbeiten'
-                : 'Neues Fahrzeug hinzufügen'}
-            </DialogTitle>
-          </DialogHeader>
-          <VehicleForm
-            vehicle={editingVehicle}
-            onSave={handleSaveVehicle}
-            onCancel={() => setIsFormOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
+      {isAdmin && (
+        <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>
+                {editingVehicle
+                  ? 'Fahrzeug bearbeiten'
+                  : 'Neues Fahrzeug hinzufügen'}
+              </DialogTitle>
+            </DialogHeader>
+            <VehicleForm
+              vehicle={editingVehicle}
+              onSave={handleSaveVehicle}
+              onCancel={() => setIsFormOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { format, isPast, isWithinInterval, add, parseISO } from "date-fns";
+import Image from 'next/image';
+import { format, isPast, isWithinInterval, add, parseISO } from 'date-fns';
 import { de } from 'date-fns/locale';
 import {
   MoreVertical,
@@ -14,14 +14,14 @@ import {
   Trash2,
   Edit,
   Construction,
-} from "lucide-react";
-import * as React from "react";
+} from 'lucide-react';
+import * as React from 'react';
 
-import type { Vehicle } from "@/lib/types";
-import { defectSeverityLabels } from "@/lib/types";
-import placeholderData from "@/lib/placeholder-images.json";
-import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
+import type { Vehicle } from '@/lib/types';
+import { defectSeverityLabels } from '@/lib/types';
+import placeholderData from '@/lib/placeholder-images.json';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
@@ -29,14 +29,14 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,10 +46,11 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from '@/components/ui/alert-dialog';
 
 type VehicleCardProps = {
   vehicle: Vehicle;
+  isAdmin: boolean;
   onEdit: (vehicle: Vehicle) => void;
   onDelete: (vehicleId: string) => void;
 };
@@ -60,21 +61,21 @@ const getStatus = (dateString: string) => {
   if (isPast(date)) {
     return {
       Icon: AlertTriangle,
-      color: "text-destructive",
-      label: "Überfällig",
+      color: 'text-destructive',
+      label: 'Überfällig',
     };
   }
   if (isWithinInterval(date, { start: now, end: add(now, { days: 30 }) })) {
     return {
       Icon: Clock,
-      color: "text-amber-400",
-      label: "Bald fällig",
+      color: 'text-amber-400',
+      label: 'Bald fällig',
     };
   }
-  return { Icon: CheckCircle, color: "text-green-500", label: "In Ordnung" };
+  return { Icon: CheckCircle, color: 'text-green-500', label: 'In Ordnung' };
 };
 
-export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
+export function VehicleCard({ vehicle, isAdmin, onEdit, onDelete }: VehicleCardProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
 
   const { placeholderImages } = placeholderData;
@@ -84,17 +85,17 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
 
   const maintenanceItems = [
     {
-      label: "TÜV",
+      label: 'TÜV',
       date: vehicle.tuv,
       Icon: Wrench,
     },
     {
-      label: "Service",
+      label: 'Service',
       date: vehicle.service,
       Icon: Cog,
     },
     {
-      label: "Reifen",
+      label: 'Reifen',
       date: vehicle.tires,
       Icon: CircleDot,
     },
@@ -117,28 +118,30 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
           <CardTitle className="text-xl font-bold">{vehicle.name}</CardTitle>
           <CardDescription>{vehicle.type} - <span className="font-mono text-xs">{vehicle.licensePlate}</span></CardDescription>
         </div>
-        <div onClick={stopPropagation}>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => onEdit(vehicle)}>
-                  <Edit className="mr-2 h-4 w-4" />
-                  <span>Bearbeiten</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => setIsDeleteDialogOpen(true)}
-                  className="text-destructive"
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  <span>Löschen</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-        </div>
+        {isAdmin && (
+          <div onClick={stopPropagation}>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => onEdit(vehicle)}>
+                    <Edit className="mr-2 h-4 w-4" />
+                    <span>Bearbeiten</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setIsDeleteDialogOpen(true)}
+                    className="text-destructive"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    <span>Löschen</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="p-0">
         <div className="relative aspect-video w-full overflow-hidden">
@@ -208,7 +211,8 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
         )}
       </CardContent>
       <CardFooter className="mt-auto flex justify-end p-4"></CardFooter>
-
+      
+      {isAdmin && (
         <div onClick={stopPropagation}>
           <AlertDialog
             open={isDeleteDialogOpen}
@@ -234,6 +238,7 @@ export function VehicleCard({ vehicle, onEdit, onDelete }: VehicleCardProps) {
             </AlertDialogContent>
           </AlertDialog>
         </div>
+      )}
     </Card>
   );
 }

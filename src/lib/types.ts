@@ -38,3 +38,11 @@ export type Vehicle = {
   tires: string; // ISO date string
   defects: Defect[];
 };
+
+export type UserProfile = {
+  uid: string;
+  email: string;
+  displayName: string;
+  photoURL: string;
+  role: "admin" | "employee";
+};

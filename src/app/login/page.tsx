@@ -19,12 +19,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const firebaseApp = useFirebaseApp();
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
   React.useEffect(() => {
     if (!isUserLoading && user) {
@@ -57,7 +59,11 @@ export default function LoginPage() {
       router.push('/');
     } catch (error) {
       console.error('Error during Google sign-in:', error);
-      // Optionally, show an error to the user
+      toast({
+        variant: 'destructive',
+        title: 'Anmeldung fehlgeschlagen',
+        description: 'Die Anmeldung mit Google konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
+      });
     }
   };
 
