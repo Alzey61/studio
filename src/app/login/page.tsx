@@ -2,14 +2,14 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Siren, LogIn } from 'lucide-react';
+import { Siren, LogIn, ShieldCheck } from 'lucide-react';
 import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
   User,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { useUser, useFirebaseApp, useFirestore } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +20,9 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+
+// TEMPORARY: Define the admin email address here.
+const ADMIN_EMAIL = "admin@example.com";
 
 export default function LoginPage() {
   const firebaseApp = useFirebaseApp();
@@ -33,6 +36,34 @@ export default function LoginPage() {
       router.push('/');
     }
   }, [user, isUserLoading, router]);
+  
+  const handleMakeAdmin = async () => {
+      if (!user) {
+          toast({
+              variant: 'destructive',
+              title: 'Nicht angemeldet',
+              description: 'Bitte melden Sie sich zuerst an, um Admin zu werden.',
+          });
+          return;
+      }
+      const userDocRef = doc(firestore, 'users', user.uid);
+      try {
+        await updateDoc(userDocRef, { role: 'admin' });
+        toast({
+            title: 'Erfolg!',
+            description: 'Sie sind jetzt Administrator. Die Seite wird neu geladen.',
+        });
+        // Reload the page to apply the new role
+        window.location.reload();
+      } catch (error) {
+          console.error("Error making admin: ", error);
+          toast({
+              variant: 'destructive',
+              title: 'Fehler',
+              description: 'Die Rolle konnte nicht aktualisiert werden.',
+          });
+      }
+  };
 
   const handleGoogleSignIn = async () => {
     const auth = getAuth(firebaseApp);
@@ -62,17 +93,48 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Anmeldung fehlgeschlagen',
-        description: 'Die Anmeldung mit Google konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
+        description:
+          'Die Anmeldung mit Google konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
       });
     }
   };
 
-  if (isUserLoading || user) {
+  if (isUserLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Siren className="h-12 w-12 animate-pulse text-primary" />
       </div>
     );
+  }
+  
+  // This part is new: Show a different view if the user is logged in but stuck on the login page
+  if (user) {
+      return (
+         <div className="flex min-h-screen items-center justify-center bg-background p-4">
+            <Card className="w-full max-w-sm">
+                <CardHeader className="text-center">
+                    <div className="mx-auto mb-4 flex justify-center">
+                        <Siren className="h-12 w-12 text-primary" />
+                    </div>
+                    <CardTitle className="text-2xl">Rolle aktualisieren</CardTitle>
+                    <CardDescription>
+                        Sie sind als {user.email} angemeldet.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4">
+                     {user.email === ADMIN_EMAIL && (
+                        <Button onClick={handleMakeAdmin}>
+                            <ShieldCheck className="mr-2 h-4 w-4" />
+                            Zum Admin machen
+                        </Button>
+                    )}
+                    <Button onClick={() => router.push('/')} variant="outline">
+                        Weiter zum Dashboard
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+      );
   }
 
   return (
