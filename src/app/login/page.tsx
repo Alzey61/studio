@@ -31,11 +31,11 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  React.useEffect(() => {
-    if (!isUserLoading && user) {
-      router.push('/');
-    }
-  }, [user, isUserLoading, router]);
+  // React.useEffect(() => {
+  //   if (!isUserLoading && user) {
+  //     router.push('/');
+  //   }
+  // }, [user, isUserLoading, router]);
   
   const handleMakeAdmin = async () => {
       if (!user) {
@@ -54,7 +54,7 @@ export default function LoginPage() {
             description: 'Sie sind jetzt Administrator. Die Seite wird neu geladen.',
         });
         // Reload the page to apply the new role
-        window.location.reload();
+        setTimeout(() => window.location.reload(), 1500);
       } catch (error) {
           console.error("Error making admin: ", error);
           toast({
@@ -87,7 +87,8 @@ export default function LoginPage() {
         });
       }
 
-      router.push('/');
+      // Do not redirect automatically. Let the user decide.
+      // router.push('/');
     } catch (error) {
       console.error('Error during Google sign-in:', error);
       toast({
@@ -107,7 +108,6 @@ export default function LoginPage() {
     );
   }
   
-  // This part is new: Show a different view if the user is logged in but stuck on the login page
   if (user) {
       return (
          <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -116,7 +116,7 @@ export default function LoginPage() {
                     <div className="mx-auto mb-4 flex justify-center">
                         <Siren className="h-12 w-12 text-primary" />
                     </div>
-                    <CardTitle className="text-2xl">Rolle aktualisieren</CardTitle>
+                    <CardTitle className="text-2xl">Angemeldet</CardTitle>
                     <CardDescription>
                         Sie sind als {user.email} angemeldet.
                     </CardDescription>
