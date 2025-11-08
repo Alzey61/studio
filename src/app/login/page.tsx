@@ -9,7 +9,8 @@ import {
   signInWithPopup,
   User,
 } from 'firebase/auth';
-import { useUser, useFirebaseApp } from '@/firebase';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { useUser, useFirebaseApp, useFirestore } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -21,6 +22,7 @@ import {
 
 export default function LoginPage() {
   const firebaseApp = useFirebaseApp();
+  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
@@ -34,7 +36,24 @@ export default function LoginPage() {
     const auth = getAuth(firebaseApp);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      const loggedInUser = result.user;
+
+      // After sign-in, check if user profile exists in Firestore
+      const userDocRef = doc(firestore, 'users', loggedInUser.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (!userDoc.exists()) {
+        // If profile doesn't exist, create it with a default role
+        await setDoc(userDocRef, {
+          uid: loggedInUser.uid,
+          email: loggedInUser.email,
+          displayName: loggedInUser.displayName,
+          photoURL: loggedInUser.photoURL,
+          role: 'employee', // Default role for new users
+        });
+      }
+
       router.push('/');
     } catch (error) {
       console.error('Error during Google sign-in:', error);
