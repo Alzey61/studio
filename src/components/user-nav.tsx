@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { getAuth } from 'firebase/auth';
 import { LogIn, LogOut } from 'lucide-react';
 
-import { useFirebaseApp, useUser } from '@/firebase';
+import { useFirebaseApp, useUser, useDoc, useMemoFirebase, useFirestore } from '@/firebase';
+import type { UserProfile } from '@/lib/types';
+import { doc } from 'firebase/firestore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,11 +18,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from './ui/skeleton';
 
 export function UserNav() {
   const { user, isUserLoading } = useUser();
   const firebaseApp = useFirebaseApp();
+  const firestore = useFirestore();
   const router = useRouter();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } =
+    useDoc<UserProfile>(userProfileRef);
 
   const handleLogout = async () => {
     const auth = getAuth(firebaseApp);
@@ -33,7 +45,7 @@ export function UserNav() {
   };
 
   if (isUserLoading) {
-    return null; // Don't show anything while loading
+    return <Skeleton className="h-8 w-8 rounded-full" />;
   }
 
   if (!user) {
@@ -68,6 +80,18 @@ export function UserNav() {
             </p>
           </div>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <div className="px-2 py-1.5">
+           {isProfileLoading ? (
+             <Skeleton className="h-5 w-20" />
+           ) : (
+            userProfile && (
+                <Badge variant={userProfile.role === 'admin' ? 'default' : 'secondary'}>
+                    {userProfile.role === 'admin' ? 'Administrator' : 'Mitarbeiter'}
+                </Badge>
+            )
+           )}
+        </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>
           <LogOut className="mr-2 h-4 w-4" />
