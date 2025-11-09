@@ -10,7 +10,7 @@ export default function VehicleLayout({
 }) {
   return (
     <div className="flex min-h-screen w-full flex-col">
-       <Header />
+       <Header showAddVehicleButton={false} />
        <main className="container mx-auto p-4 md:p-8">
          <div className="mb-6">
             <Button asChild variant="outline" size="sm">

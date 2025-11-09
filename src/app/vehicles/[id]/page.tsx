@@ -226,7 +226,6 @@ export default function VehicleDetailPage() {
     category: DefectCategory,
     severity: DefectSeverity
   ) => {
-    if (!canEdit) return;
     const newDefect: Defect = {
       id: uuidv4(),
       description,
@@ -351,14 +350,14 @@ export default function VehicleDetailPage() {
                 <Card>
                   <CardHeader>
                     <CardTitle>Mängel verwalten</CardTitle>
-                      {canEdit && (
+                      
                       <CardDescription>
                         Fügen Sie hier neue Mängel hinzu.
                       </CardDescription>
-                      )}
+                      
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    {canEdit && <DefectForm onAddDefect={handleAddDefect} />}
+                    <DefectForm onAddDefect={handleAddDefect} />
 
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
