@@ -15,17 +15,6 @@ type HeaderProps = {
 };
 
 export function Header({ onAddVehicle, showAddVehicleButton = false }: HeaderProps) {
-  const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
-
-  const userProfileRef = useMemoFirebase(
-    () => (user ? doc(firestore, 'users', user.uid) : null),
-    [user, firestore]
-  );
-  const { data: userProfile, isLoading: isProfileLoading } =
-    useDoc<UserProfile>(userProfileRef);
-  const isAdmin = userProfile?.role === 'admin';
-
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
       <nav className="flex w-full flex-row items-center justify-between gap-6 text-lg font-medium md:gap-5 md:text-sm lg:gap-6">
@@ -40,7 +29,7 @@ export function Header({ onAddVehicle, showAddVehicleButton = false }: HeaderPro
         </Link>
 
         <div className="flex items-center gap-4">
-          {showAddVehicleButton && isAdmin && onAddVehicle && (
+          {showAddVehicleButton && onAddVehicle && (
             <Button onClick={onAddVehicle} size="sm">
               <PlusCircle className="mr-2 h-4 w-4" />
               Fahrzeug hinzufügen

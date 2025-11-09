@@ -50,6 +50,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { useUser, useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Header } from '@/components/header';
 
 const getStatusDetails = (dateString: string) => {
   if (!dateString) {
@@ -322,6 +323,7 @@ export default function VehicleDetailPage() {
   ).length;
 
   return (
+    <>
     <div className="grid gap-8 lg:grid-cols-3">
       <div className="lg:col-span-2">
         <Card>
@@ -537,5 +539,6 @@ export default function VehicleDetailPage() {
         </Card>
       </div>
     </div>
+    </>
   );
 }
