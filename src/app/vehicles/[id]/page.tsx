@@ -26,7 +26,6 @@ import {
   type DefectCategory,
   defectCategoryLabels,
   type DefectSeverity,
-  type UserProfile,
 } from '@/lib/types';
 import placeholderData from '@/lib/placeholder-images.json';
 import { cn } from '@/lib/utils';
@@ -48,9 +47,8 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
-import { useUser, useDoc, useMemoFirebase, useFirestore } from '@/firebase';
+import { useUser } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Header } from '@/components/header';
 
 const getStatusDetails = (dateString: string) => {
   if (!dateString) {
@@ -79,13 +77,13 @@ const getStatusDetails = (dateString: string) => {
 const DefectList = ({
   title,
   defects,
-  isAdmin,
+  canEdit,
   onToggle,
   onDelete,
 }: {
   title: string;
   defects: Defect[];
-  isAdmin: boolean;
+  canEdit: boolean;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
 }) => {
@@ -124,8 +122,8 @@ const DefectList = ({
                 <Checkbox
                   id={defectId}
                   checked={defect.isResolved}
-                  onCheckedChange={() => isAdmin && onToggle(defect.id)}
-                  disabled={!isAdmin}
+                  onCheckedChange={() => canEdit && onToggle(defect.id)}
+                  disabled={!canEdit}
                 />
                 <label
                   htmlFor={defectId}
@@ -137,7 +135,7 @@ const DefectList = ({
                   {defect.description}
                 </label>
               </div>
-              {isAdmin && !defect.isResolved ? (
+              {canEdit && !defect.isResolved ? (
                 <Button
                   variant="ghost"
                   size="icon"
@@ -170,14 +168,7 @@ export default function VehicleDetailPage() {
   const router = useRouter();
 
   const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
-  const userProfileRef = useMemoFirebase(
-    () => (user ? doc(firestore, 'users', user.uid) : null),
-    [user, firestore]
-  );
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
-  const isAdmin = userProfile?.role === 'admin';
-  const canAddDefects = !!user; // Any signed in user can add defects
+  const canEdit = !!user;
 
   const { getVehicleById, updateVehicle, isLoading } = useVehicles();
   const [vehicle, setVehicle] = React.useState<Vehicle | undefined | null>(undefined);
@@ -198,7 +189,7 @@ export default function VehicleDetailPage() {
 
   const [defectSearchTerm, setDefectSearchTerm] = React.useState('');
 
-  if (isLoading || isUserLoading || isProfileLoading || vehicle === undefined) {
+  if (isLoading || isUserLoading || vehicle === undefined) {
     return (
         <div className="grid gap-8 lg:grid-cols-3">
             <div className="lg:col-span-2">
@@ -235,7 +226,7 @@ export default function VehicleDetailPage() {
     category: DefectCategory,
     severity: DefectSeverity
   ) => {
-    if (!canAddDefects) return;
+    if (!canEdit) return;
     const newDefect: Defect = {
       id: uuidv4(),
       description,
@@ -252,7 +243,7 @@ export default function VehicleDetailPage() {
   };
 
   const handleToggleDefect = (defectId: string) => {
-    if (!isAdmin) return;
+    if (!canEdit) return;
     const updatedDefects = vehicle.defects.map((d) =>
       d.id === defectId
         ? {
@@ -266,7 +257,7 @@ export default function VehicleDetailPage() {
   };
 
   const handleDeleteDefect = (defectId: string) => {
-    if (!isAdmin) return;
+    if (!canEdit) return;
     const updatedDefects = vehicle.defects.filter((d) => d.id !== defectId);
     updateVehicle(vehicle.id, { ...vehicle, defects: updatedDefects });
   };
@@ -275,7 +266,7 @@ export default function VehicleDetailPage() {
     field: 'tuv' | 'service' | 'tires',
     date: Date | undefined
   ) => {
-    if (date && isAdmin) {
+    if (date && canEdit) {
       updateVehicle(vehicle.id, { ...vehicle, [field]: date.toISOString() });
     }
   };
@@ -360,14 +351,14 @@ export default function VehicleDetailPage() {
                 <Card>
                   <CardHeader>
                     <CardTitle>Mängel verwalten</CardTitle>
-                      {canAddDefects && (
+                      {canEdit && (
                       <CardDescription>
                         Fügen Sie hier neue Mängel hinzu.
                       </CardDescription>
                       )}
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    {canAddDefects && <DefectForm onAddDefect={handleAddDefect} />}
+                    {canEdit && <DefectForm onAddDefect={handleAddDefect} />}
 
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -393,14 +384,14 @@ export default function VehicleDetailPage() {
                         <DefectList
                           title="Aktive Mängel"
                           defects={vehicleDefects.active}
-                          isAdmin={isAdmin}
+                          canEdit={canEdit}
                           onToggle={handleToggleDefect}
                           onDelete={handleDeleteDefect}
                         />
                         <DefectList
                           title="Behobene Mängel"
                           defects={vehicleDefects.resolved}
-                          isAdmin={isAdmin}
+                          canEdit={canEdit}
                           onToggle={handleToggleDefect}
                           onDelete={handleDeleteDefect}
                         />
@@ -412,14 +403,14 @@ export default function VehicleDetailPage() {
                         <DefectList
                           title="Aktive Mängel"
                           defects={superstructureDefects.active}
-                          isAdmin={isAdmin}
+                          canEdit={canEdit}
                           onToggle={handleToggleDefect}
                           onDelete={handleDeleteDefect}
                         />
                         <DefectList
                           title="Behobene Mängel"
                           defects={superstructureDefects.resolved}
-                          isAdmin={isAdmin}
+                          canEdit={canEdit}
                           onToggle={handleToggleDefect}
                           onDelete={handleDeleteDefect}
                         />
@@ -432,7 +423,7 @@ export default function VehicleDetailPage() {
                 <Card>
                   <CardHeader>
                     <CardTitle>Wartungsübersicht</CardTitle>
-                    {isAdmin && (
+                    {canEdit && (
                       <CardDescription>
                         Bearbeiten Sie die Fälligkeitsdaten für die Wartung.
                       </CardDescription>
@@ -472,7 +463,7 @@ export default function VehicleDetailPage() {
                                 ) : 'N/A'}
                               </p>
                             </div>
-                            {isAdmin && (
+                            {canEdit && (
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <Button

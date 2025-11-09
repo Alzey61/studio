@@ -33,14 +33,6 @@ export type StatusFilter =
 export default function Home() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const firestore = useFirestore();
-
-  const userProfileRef = useMemoFirebase(
-    () => (user ? doc(firestore, 'users', user.uid) : null),
-    [user, firestore]
-  );
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
-  const isAdmin = userProfile?.role === 'admin';
 
   const {
     vehicles,
@@ -107,7 +99,7 @@ export default function Home() {
       return true;
     });
 
-  if (isUserLoading || areVehiclesLoading || isProfileLoading) {
+  if (isUserLoading || areVehiclesLoading) {
     return (
       <div className="flex min-h-screen w-full flex-col">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
@@ -128,9 +120,14 @@ export default function Home() {
     );
   }
 
+  // A user must be logged in to see the main content.
+  if (!user) {
+      return null;
+  }
+
   return (
     <div className="flex min-h-screen w-full flex-col">
-      <Header onAddVehicle={handleAddVehicle} showAddVehicleButton={isAdmin} />
+      <Header onAddVehicle={handleAddVehicle} showAddVehicleButton={!!user} />
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <VehicleSummary
           vehicles={vehicles || []}
@@ -156,7 +153,7 @@ export default function Home() {
             >
               <VehicleCard
                 vehicle={vehicle}
-                isAdmin={isAdmin}
+                canEdit={!!user}
                 onEdit={handleEditVehicle}
                 onDelete={handleDeleteVehicle}
               />
@@ -165,24 +162,22 @@ export default function Home() {
         </div>
       </main>
 
-      {isAdmin && (
-        <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>
-                {editingVehicle
-                  ? 'Fahrzeug bearbeiten'
-                  : 'Neues Fahrzeug hinzufügen'}
-              </DialogTitle>
-            </DialogHeader>
-            <VehicleForm
-              vehicle={editingVehicle}
-              onSave={handleSaveVehicle}
-              onCancel={() => setIsFormOpen(false)}
-            />
-          </DialogContent>
-        </Dialog>
-      )}
+      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>
+              {editingVehicle
+                ? 'Fahrzeug bearbeiten'
+                : 'Neues Fahrzeug hinzufügen'}
+            </DialogTitle>
+          </DialogHeader>
+          <VehicleForm
+            vehicle={editingVehicle}
+            onSave={handleSaveVehicle}
+            onCancel={() => setIsFormOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

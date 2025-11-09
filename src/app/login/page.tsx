@@ -9,7 +9,7 @@ import {
   signInWithPopup,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { useUser, useFirebaseApp, useFirestore } from '@/firebase';
+import { useUser, useFirebaseApp, useFirestore, setDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -19,13 +19,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-
-// --- Zentrale Admin-Liste ---
-// Fügen Sie hier die E-Mail-Adressen der Administratoren hinzu.
-const ADMIN_EMAILS = [
-    "jali.zeytin@gmail.com",
-    // Fügen Sie hier bis zu 4 weitere hinzu
-];
 
 export default function LoginPage() {
   const firebaseApp = useFirebaseApp();
@@ -40,9 +33,8 @@ export default function LoginPage() {
     try {
       const result = await signInWithPopup(auth, provider);
       const loggedInUser = result.user;
-      const userEmail = loggedInUser.email;
 
-      if (!userEmail) {
+      if (!loggedInUser.email) {
          toast({
             variant: 'destructive',
             title: 'Anmeldung fehlgeschlagen',
@@ -55,46 +47,36 @@ export default function LoginPage() {
       const userDocRef = doc(firestore, 'users', loggedInUser.uid);
       const userDoc = await getDoc(userDocRef);
 
-      // Bestimme die Rolle basierend auf der zentralen Admin-Liste
-      const targetRole = ADMIN_EMAILS.includes(userEmail) ? 'admin' : 'employee';
-
       if (!userDoc.exists()) {
-        // Nutzer existiert nicht -> Neu erstellen mit der korrekten Rolle
-        await setDoc(userDocRef, {
+        // Create user profile if it doesn't exist
+        setDocumentNonBlocking(userDocRef, {
           uid: loggedInUser.uid,
           email: loggedInUser.email,
           displayName: loggedInUser.displayName,
           photoURL: loggedInUser.photoURL,
-          role: targetRole, // Rolle direkt korrekt setzen
-        });
-      } else {
-        // Nutzer existiert -> Rolle überprüfen und bei Abweichung aktualisieren
-        const currentRole = userDoc.data()?.role;
-        if (currentRole !== targetRole) {
-           await setDoc(userDocRef, { role: targetRole }, { merge: true });
-        }
+        }, { merge: true });
       }
-
+      
       router.push('/');
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error during Google sign-in:', error);
       toast({
         variant: 'destructive',
         title: 'Anmeldung fehlgeschlagen',
-        description: 'Die Anmeldung mit Google konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
+        description: error.message || 'Die Anmeldung mit Google konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
       });
     }
   };
 
   React.useEffect(() => {
-    // Wenn der Nutzer geladen wurde und existiert, zum Dashboard weiterleiten.
+    // If user is loaded and exists, redirect to dashboard.
     if (!isUserLoading && user) {
         router.push('/');
     }
   }, [user, isUserLoading, router]);
   
-  // Zeigt einen Ladezustand an, während der Nutzerstatus geprüft wird.
+  // Show a loading state while checking user status.
   if (isUserLoading || user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -103,7 +85,7 @@ export default function LoginPage() {
     );
   }
 
-  // Nur wenn der Nutzer nicht angemeldet ist, die Login-Maske anzeigen.
+  // Only show the login form if the user is not logged in.
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-sm">

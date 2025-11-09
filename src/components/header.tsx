@@ -3,9 +3,6 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { PlusCircle, Siren } from 'lucide-react';
-import { useUser, useDoc, useMemoFirebase, useFirestore } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import type { UserProfile } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { UserNav } from '@/components/user-nav';
 

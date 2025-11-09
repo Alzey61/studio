@@ -103,7 +103,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User Profile",
       "type": "object",
-      "description": "Stores user profile information, including their role for authorization.",
+      "description": "Stores user profile information.",
       "properties": {
         "uid": {
           "type": "string",
@@ -122,14 +122,9 @@
           "type": "string",
           "format": "uri",
           "description": "URL of the user's profile picture."
-        },
-        "role": {
-          "type": "string",
-          "enum": ["admin", "employee"],
-          "description": "The user's role in the system."
         }
       },
-      "required": ["uid", "email", "role"]
+      "required": ["uid", "email"]
     }
   },
   "auth": {
@@ -151,7 +146,7 @@
         "schema": {
           "$ref": "#/entities/UserProfile"
         },
-        "description": "Stores user profiles and their roles."
+        "description": "Stores user profiles."
       }
     }
   }

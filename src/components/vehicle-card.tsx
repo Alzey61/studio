@@ -50,7 +50,7 @@ import {
 
 type VehicleCardProps = {
   vehicle: Vehicle;
-  isAdmin: boolean;
+  canEdit: boolean;
   onEdit: (vehicle: Vehicle) => void;
   onDelete: (vehicleId: string) => void;
 };
@@ -75,7 +75,7 @@ const getStatus = (dateString: string) => {
   return { Icon: CheckCircle, color: 'text-green-500', label: 'In Ordnung' };
 };
 
-export function VehicleCard({ vehicle, isAdmin, onEdit, onDelete }: VehicleCardProps) {
+export function VehicleCard({ vehicle, canEdit, onEdit, onDelete }: VehicleCardProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
 
   const { placeholderImages } = placeholderData;
@@ -118,7 +118,7 @@ export function VehicleCard({ vehicle, isAdmin, onEdit, onDelete }: VehicleCardP
           <CardTitle className="text-xl font-bold">{vehicle.name}</CardTitle>
           <CardDescription>{vehicle.type} - <span className="font-mono text-xs">{vehicle.licensePlate}</span></CardDescription>
         </div>
-        {isAdmin && (
+        {canEdit && (
           <div onClick={stopPropagation}>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -212,7 +212,7 @@ export function VehicleCard({ vehicle, isAdmin, onEdit, onDelete }: VehicleCardP
       </CardContent>
       <CardFooter className="mt-auto flex justify-end p-4"></CardFooter>
       
-      {isAdmin && (
+      {canEdit && (
         <div onClick={stopPropagation}>
           <AlertDialog
             open={isDeleteDialogOpen}
