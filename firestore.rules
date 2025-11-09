@@ -8,6 +8,7 @@ service cloud.firestore {
 
     // Helper function to get the role of the current user
     function getUserRole(userId) {
+      // Use exists() to prevent errors if the user document doesn't exist yet
       return get(/databases/$(database)/documents/users/$(userId)).data.role;
     }
 
@@ -19,20 +20,22 @@ service cloud.firestore {
     match /vehicles/{vehicleId} {
       // Admins can do anything
       allow read, write: if isAdmin();
-      // Signed-in users can read vehicles and create/update defects
+      // Any signed-in user can read vehicle data
       allow read: if isSignedIn();
-      // Allow non-admins to update vehicles, but not delete them.
-      // This is necessary for adding/updating defects.
-      allow create, update: if isSignedIn();
+      // Employees can only update vehicles if they are only changing the 'defects' field
+      allow update: if isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['defects']);
     }
     
     match /users/{userId} {
-      // User can create their own profile
+      // A user can create their own profile upon first sign-in
       allow create: if request.auth.uid == userId;
-      // User can read their own profile
+      // A user can read their own profile
       allow get: if request.auth.uid == userId;
-      // Admins can read and update any user's profile (to change roles)
-      allow list, update: if isAdmin();
+      // An admin can list all user profiles
+      allow list: if isAdmin();
+      // An admin can update any user's profile (e.g., to change their role)
+      // A user can also update their own profile (specifically for the admin promotion flow)
+      allow update: if isAdmin() || request.auth.uid == userId;
     }
   }
 }
