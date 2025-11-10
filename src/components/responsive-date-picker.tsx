@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -21,6 +20,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Skeleton } from "./ui/skeleton";
 
 type ResponsiveDatePickerProps = {
   field: ControllerRenderProps<any, any>;
@@ -34,6 +34,10 @@ export function ResponsiveDatePicker({ field }: ResponsiveDatePickerProps) {
     field.onChange(date);
     setOpen(false);
   };
+  
+  if (isMobile === undefined) {
+    return <Skeleton className="h-10 w-full" />;
+  }
 
   const triggerButton = (
     <Button
@@ -52,7 +56,7 @@ export function ResponsiveDatePicker({ field }: ResponsiveDatePickerProps) {
     return (
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>{triggerButton}</DialogTrigger>
-        <DialogContent className="w-auto">
+        <DialogContent className="w-auto p-0">
           <Calendar
             mode="single"
             selected={field.value}
@@ -80,4 +84,3 @@ export function ResponsiveDatePicker({ field }: ResponsiveDatePickerProps) {
     </Popover>
   );
 }
-
