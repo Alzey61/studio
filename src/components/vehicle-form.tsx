@@ -47,7 +47,7 @@ const formSchema = z.object({
   remarks: z.string().optional(),
 });
 
-type VehicleFormData = Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>;
+type VehicleFormData = Omit<Vehicle, 'id' | 'defects' | 'updatedAt' | 'isReplacement'> & { isReplacement: boolean };
 
 type VehicleFormProps = {
   vehicle: Vehicle | null;
