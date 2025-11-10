@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/select";
 import type { Vehicle } from "@/lib/types";
 import { vehicleTypes } from "@/lib/types";
+import { Textarea } from "./ui/textarea";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name muss mindestens 2 Zeichen lang sein." }),
@@ -43,6 +44,7 @@ const formSchema = z.object({
   tuv: z.date({ required_error: "TÜV-Datum ist erforderlich." }),
   service: z.date({ required_error: "Service-Datum ist erforderlich." }),
   tires: z.date({ required_error: "Reifenwechseldatum ist erforderlich." }),
+  remarks: z.string().optional(),
 });
 
 type VehicleFormProps = {
@@ -61,6 +63,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       tuv: vehicle ? parseISO(vehicle.tuv) : new Date(),
       service: vehicle ? parseISO(vehicle.service) : new Date(),
       tires: vehicle ? parseISO(vehicle.tires) : new Date(),
+      remarks: vehicle?.remarks || "",
     },
   });
 
@@ -74,6 +77,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       service: values.service.toISOString(),
       tires: values.tires.toISOString(),
       defects: vehicle?.defects || [],
+      remarks: values.remarks || "",
     };
     onSave(newVehicleData);
   }
@@ -249,6 +253,24 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                   />
                 </PopoverContent>
               </Popover>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="remarks"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Bemerkungen</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="Fügen Sie hier Bemerkungen zum Fahrzeug hinzu..."
+                  className="resize-none"
+                  {...field}
+                />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}

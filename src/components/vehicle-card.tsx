@@ -14,6 +14,7 @@ import {
   Trash2,
   Edit,
   Construction,
+  MessageSquare,
 } from 'lucide-react';
 import * as React from 'react';
 
@@ -143,7 +144,7 @@ export function VehicleCard({ vehicle, canEdit, onEdit, onDelete }: VehicleCardP
           </div>
         )}
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent className="flex-grow p-0">
         <div className="relative aspect-video w-full overflow-hidden">
           {imageInfo && (
             <Image
@@ -155,25 +156,38 @@ export function VehicleCard({ vehicle, canEdit, onEdit, onDelete }: VehicleCardP
             />
           )}
         </div>
-        <div className="p-4">
-          <h4 className="mb-2 font-semibold">Wartungsstatus</h4>
-          <div className="space-y-3">
-            {maintenanceItems.map((item) => {
-              const status = getStatus(item.date);
-              return (
-                <div key={item.label} className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <item.Icon className="h-4 w-4 text-muted-foreground" />
-                    <span>{item.label}</span>
+        <div className="space-y-4 p-4">
+          <div>
+            <h4 className="mb-2 font-semibold">Wartungsstatus</h4>
+            <div className="space-y-3">
+              {maintenanceItems.map((item) => {
+                const status = getStatus(item.date);
+                return (
+                  <div key={item.label} className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2">
+                      <item.Icon className="h-4 w-4 text-muted-foreground" />
+                      <span>{item.label}</span>
+                    </div>
+                    <div className={cn("flex items-center gap-2 font-medium", status.color)}>
+                      <status.Icon className="h-4 w-4" />
+                      <span>{format(parseISO(item.date), "dd.MM.yyyy", { locale: de })}</span>
+                    </div>
                   </div>
-                  <div className={cn("flex items-center gap-2 font-medium", status.color)}>
-                     <status.Icon className="h-4 w-4" />
-                    <span>{format(parseISO(item.date), "dd.MM.yyyy", { locale: de })}</span>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
+          {vehicle.remarks && (
+            <div className="border-t pt-4">
+              <h4 className="mb-2 flex items-center gap-2 font-semibold">
+                <MessageSquare className="h-4 w-4" />
+                Bemerkungen
+              </h4>
+              <p className="text-sm text-muted-foreground italic">
+                "{vehicle.remarks}"
+              </p>
+            </div>
+          )}
         </div>
         {activeDefects.length > 0 && (
           <div className="border-t p-4 space-y-4">

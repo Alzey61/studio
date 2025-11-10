@@ -40,6 +40,10 @@
           "items": {
             "$ref": "#/entities/Defect"
           }
+        },
+        "remarks": {
+          "type": "string",
+          "description": "General remarks or notes about the vehicle."
         }
       },
       "required": [
@@ -48,7 +52,8 @@
         "licensePlate",
         "tuv",
         "service",
-        "tires"
+        "tires",
+        "remarks"
       ]
     },
     "Defect": {
