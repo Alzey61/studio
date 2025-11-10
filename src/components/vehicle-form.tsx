@@ -35,6 +35,7 @@ import {
 import type { Vehicle } from "@/lib/types";
 import { vehicleTypes, locations } from "@/lib/types";
 import { Textarea } from "./ui/textarea";
+import { Checkbox } from "./ui/checkbox";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name muss mindestens 2 Zeichen lang sein." }),
@@ -45,6 +46,7 @@ const formSchema = z.object({
   service: z.date({ required_error: "Service-Datum ist erforderlich." }),
   tires: z.date({ required_error: "Reifenwechseldatum ist erforderlich." }),
   remarks: z.string().optional(),
+  isReplacement: z.boolean().optional(),
 });
 
 type VehicleFormData = Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>;
@@ -67,6 +69,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       service: vehicle ? parseISO(vehicle.service) : new Date(),
       tires: vehicle ? parseISO(vehicle.tires) : new Date(),
       remarks: vehicle?.remarks || "",
+      isReplacement: vehicle?.isReplacement || false,
     },
   });
 
@@ -80,6 +83,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       service: values.service.toISOString(),
       tires: values.tires.toISOString(),
       remarks: values.remarks || "",
+      isReplacement: values.isReplacement,
     };
     onSave(vehicleData);
   }
@@ -300,6 +304,26 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                 />
               </FormControl>
               <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="isReplacement"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4">
+              <FormControl>
+                <Checkbox
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel>
+                  Als Ersatzfahrzeug kennzeichnen
+                </FormLabel>
+              </div>
             </FormItem>
           )}
         />

@@ -1,4 +1,5 @@
 
+
 export const vehicleTypes = ["RTW", "NEF", "NKTW", "KTW"] as const;
 
 export type VehicleType = (typeof vehicleTypes)[number];
@@ -44,6 +45,7 @@ export type Vehicle = {
   defects: Defect[];
   remarks: string; // Bemerkungen
   updatedAt: string; // ISO date string
+  isReplacement?: boolean; // Ist Ersatzfahrzeug
 };
 
 export type UserProfile = {

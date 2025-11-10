@@ -30,7 +30,8 @@ export type StatusFilter =
   | 'operational'
   | 'non-operational'
   | 'vehicle-defects'
-  | 'superstructure-defects';
+  | 'superstructure-defects'
+  | 'replacement';
 
 export default function Home() {
   const { user, isUserLoading } = useUser();
@@ -118,6 +119,7 @@ export default function Home() {
           (d) => !d.isResolved && d.category === 'superstructure'
         );
       }
+      if (statusFilter === 'replacement') return vehicle.isReplacement;
       return true;
     })
     .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());

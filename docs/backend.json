@@ -54,6 +54,10 @@
           "type": "string",
           "format": "date-time",
           "description": "ISO date string of when the vehicle was last updated."
+        },
+        "isReplacement": {
+            "type": "boolean",
+            "description": "Whether the vehicle is a replacement vehicle."
         }
       },
       "required": [
