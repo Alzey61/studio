@@ -7,7 +7,6 @@ import { format } from "date-fns";
 import { de } from 'date-fns/locale';
 import { parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { v4 as uuidv4 } from 'uuid';
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -47,9 +46,11 @@ const formSchema = z.object({
   remarks: z.string().optional(),
 });
 
+type VehicleFormData = Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>;
+
 type VehicleFormProps = {
   vehicle: Vehicle | null;
-  onSave: (vehicle: Vehicle) => void;
+  onSave: (data: VehicleFormData) => void;
   onCancel: () => void;
 };
 
@@ -68,18 +69,16 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const newVehicleData: Vehicle = {
-      id: vehicle?.id || uuidv4(),
+    const vehicleData: VehicleFormData = {
       name: values.name,
       type: values.type,
       licensePlate: values.licensePlate,
       tuv: values.tuv.toISOString(),
       service: values.service.toISOString(),
       tires: values.tires.toISOString(),
-      defects: vehicle?.defects || [],
       remarks: values.remarks || "",
     };
-    onSave(newVehicleData);
+    onSave(vehicleData);
   }
 
   return (

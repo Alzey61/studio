@@ -5,6 +5,7 @@ import {
   collection,
   doc,
 } from 'firebase/firestore';
+import { v4 as uuidv4 } from 'uuid';
 import type { Vehicle } from '@/lib/types';
 import {
   useCollection,
@@ -18,8 +19,8 @@ import {
 
 type VehicleContextType = {
   vehicles: Vehicle[] | null;
-  addVehicle: (vehicle: Vehicle) => void;
-  updateVehicle: (id: string, updatedVehicle: Partial<Vehicle>) => void;
+  addVehicle: (vehicle: Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>) => void;
+  updateVehicle: (id: string, updatedVehicle: Partial<Omit<Vehicle, 'id'>>) => void;
   deleteVehicle: (id: string) => void;
   getVehicleById: (id: string) => Vehicle | undefined;
   isLoading: boolean;
@@ -42,20 +43,30 @@ export const VehicleProvider = ({ children }: { children: React.ReactNode }) => 
   const isLoading = isUserLoading || isCollectionLoading;
 
   const addVehicle = React.useCallback(
-    (vehicle: Vehicle) => {
+    (vehicleData: Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>) => {
       if (!firestore) return;
-      // We explicitly set the document ID to match the vehicle's ID property
-      const vehicleDocRef = doc(firestore, 'vehicles', vehicle.id);
-      setDocumentNonBlocking(vehicleDocRef, vehicle, { merge: true });
+      const newId = uuidv4();
+      const vehicleDocRef = doc(firestore, 'vehicles', newId);
+      const newVehicle: Vehicle = {
+        ...vehicleData,
+        id: newId,
+        defects: [],
+        updatedAt: new Date().toISOString(),
+      };
+      setDocumentNonBlocking(vehicleDocRef, newVehicle, { merge: false });
     },
     [firestore]
   );
 
   const updateVehicle = React.useCallback(
-    (id: string, updatedVehicle: Partial<Vehicle>) => {
+    (id: string, updatedData: Partial<Omit<Vehicle, 'id'>>) => {
       if (!firestore) return;
       const vehicleDocRef = doc(firestore, 'vehicles', id);
-      updateDocumentNonBlocking(vehicleDocRef, updatedVehicle);
+      const dataWithTimestamp = {
+        ...updatedData,
+        updatedAt: new Date().toISOString(),
+      };
+      updateDocumentNonBlocking(vehicleDocRef, dataWithTimestamp);
     },
     [firestore]
   );

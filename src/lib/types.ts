@@ -38,6 +38,7 @@ export type Vehicle = {
   tires: string; // ISO date string
   defects: Defect[];
   remarks: string; // Bemerkungen
+  updatedAt: string; // ISO date string
 };
 
 export type UserProfile = {

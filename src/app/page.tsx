@@ -70,11 +70,11 @@ export default function Home() {
     deleteVehicle(vehicleId);
   };
 
-  const handleSaveVehicle = (vehicleData: Vehicle) => {
-    if (editingVehicle) {
-      updateVehicle(vehicleData.id, vehicleData);
+  const handleSaveVehicle = (vehicleData: Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>, existingVehicle?: Vehicle) => {
+    if (existingVehicle) {
+      updateVehicle(existingVehicle.id, vehicleData);
     } else {
-      addVehicle(vehicleData);
+      addVehicle(vehicleData as Vehicle);
     }
     setIsFormOpen(false);
     setEditingVehicle(null);
@@ -91,7 +91,7 @@ export default function Home() {
     setEditingRemarkVehicle(null);
   };
 
-  const filteredVehicles = (vehicles || [])
+  const filteredAndSortedVehicles = (vehicles || [])
     .filter((vehicle) =>
       vehicle.name.toLowerCase().includes(searchTerm.toLowerCase())
     )
@@ -110,7 +110,8 @@ export default function Home() {
         );
       }
       return true;
-    });
+    })
+    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
 
   if (isUserLoading || areVehiclesLoading) {
     return (
@@ -157,7 +158,7 @@ export default function Home() {
           />
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredVehicles.map((vehicle) => (
+          {filteredAndSortedVehicles.map((vehicle) => (
             <Link
               href={`/vehicles/${vehicle.id}`}
               key={vehicle.id}
@@ -186,7 +187,7 @@ export default function Home() {
           </DialogHeader>
           <VehicleForm
             vehicle={editingVehicle}
-            onSave={handleSaveVehicle}
+            onSave={(data) => handleSaveVehicle(data, editingVehicle ?? undefined)}
             onCancel={() => setIsFormOpen(false)}
           />
         </DialogContent>

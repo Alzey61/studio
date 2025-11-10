@@ -234,11 +234,8 @@ export default function VehicleDetailPage() {
       category,
       severity,
     };
-    const updatedVehicle = {
-      ...vehicle,
-      defects: [newDefect, ...vehicle.defects],
-    };
-    updateVehicle(vehicle.id, updatedVehicle);
+    const updatedDefects = [newDefect, ...vehicle.defects];
+    updateVehicle(vehicle.id, { defects: updatedDefects });
   };
 
   const handleToggleDefect = (defectId: string) => {
@@ -252,13 +249,13 @@ export default function VehicleDetailPage() {
           }
         : d
     );
-    updateVehicle(vehicle.id, { ...vehicle, defects: updatedDefects });
+    updateVehicle(vehicle.id, { defects: updatedDefects });
   };
 
   const handleDeleteDefect = (defectId: string) => {
     if (!canEdit) return;
     const updatedDefects = vehicle.defects.filter((d) => d.id !== defectId);
-    updateVehicle(vehicle.id, { ...vehicle, defects: updatedDefects });
+    updateVehicle(vehicle.id, { defects: updatedDefects });
   };
 
   const handleDateChange = (
@@ -266,7 +263,7 @@ export default function VehicleDetailPage() {
     date: Date | undefined
   ) => {
     if (date && canEdit) {
-      updateVehicle(vehicle.id, { ...vehicle, [field]: date.toISOString() });
+      updateVehicle(vehicle.id, { [field]: date.toISOString() });
     }
   };
 

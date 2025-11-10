@@ -44,6 +44,11 @@
         "remarks": {
           "type": "string",
           "description": "General remarks or notes about the vehicle."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO date string of when the vehicle was last updated."
         }
       },
       "required": [
@@ -53,7 +58,8 @@
         "tuv",
         "service",
         "tires",
-        "remarks"
+        "remarks",
+        "updatedAt"
       ]
     },
     "Defect": {
