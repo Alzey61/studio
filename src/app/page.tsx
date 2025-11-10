@@ -76,9 +76,9 @@ export default function Home() {
     deleteVehicle(vehicleId);
   };
 
-  const handleSaveVehicle = (vehicleData: Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>, existingVehicle?: Vehicle) => {
-    if (existingVehicle) {
-      updateVehicle(existingVehicle.id, vehicleData);
+  const handleSaveVehicle = (vehicleData: Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>) => {
+    if (editingVehicle) {
+      updateVehicle(editingVehicle.id, vehicleData);
     } else {
       addVehicle(vehicleData);
     }
@@ -239,7 +239,7 @@ export default function Home() {
           </DialogHeader>
           <VehicleForm
             vehicle={editingVehicle}
-            onSave={(data) => handleSaveVehicle(data, editingVehicle ?? undefined)}
+            onSave={handleSaveVehicle}
             onCancel={() => setIsFormOpen(false)}
           />
         </DialogContent>
