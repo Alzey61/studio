@@ -1,18 +1,13 @@
 
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { format } from "date-fns";
-import { de } from 'date-fns/locale';
 import { parseISO } from "date-fns";
-import { CalendarIcon } from "lucide-react";
 import React from 'react';
 
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Form,
   FormControl,
@@ -23,11 +18,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
   Select,
   SelectContent,
   SelectItem,
@@ -37,6 +27,7 @@ import {
 import type { Vehicle } from "@/lib/types";
 import { vehicleTypes, locations } from "@/lib/types";
 import { Textarea } from "./ui/textarea";
+import { ResponsiveDatePicker } from "./responsive-date-picker";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name muss mindestens 2 Zeichen lang sein." }),
@@ -165,7 +156,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
             )}
             />
         </div>
-
+        
         <FormField
           control={form.control}
           name="licensePlate"
@@ -173,133 +164,48 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
             <FormItem>
               <FormLabel>Kennzeichen</FormLabel>
               <FormControl>
-                <Input placeholder="z.B., AUR-RD 123" {...field} />
+                <Input placeholder="AUR-RD-123" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              control={form.control}
-              name="tuv"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>TÜV</FormLabel>
-                   <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "PPP", { locale: de })
-                          ) : (
-                            <span>Wählen Sie ein Datum</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        initialFocus
-                        locale={de}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="service"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>Service</FormLabel>
-                   <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "PPP", { locale: de })
-                          ) : (
-                            <span>Wählen Sie ein Datum</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        initialFocus
-                        locale={de}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <FormField
+            control={form.control}
+            name="tuv"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>TÜV</FormLabel>
+                <ResponsiveDatePicker field={field} />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="service"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Service</FormLabel>
+                <ResponsiveDatePicker field={field} />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="tires"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Reifen</FormLabel>
+                <ResponsiveDatePicker field={field} />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
-        
-         <FormField
-          control={form.control}
-          name="tires"
-          render={({ field }) => (
-            <FormItem className="flex flex-col">
-              <FormLabel>Reifenwechsel</FormLabel>
-                <Popover>
-                <PopoverTrigger asChild>
-                  <FormControl>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "pl-3 text-left font-normal",
-                        !field.value && "text-muted-foreground"
-                      )}
-                    >
-                      {field.value ? (
-                        format(field.value, "PPP", { locale: de })
-                      ) : (
-                        <span>Wählen Sie ein Datum</span>
-                      )}
-                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                    </Button>
-                  </FormControl>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={field.value}
-                    onSelect={field.onChange}
-                    initialFocus
-                    locale={de}
-                  />
-                </PopoverContent>
-              </Popover>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
 
         <FormField
           control={form.control}
@@ -308,17 +214,13 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
             <FormItem>
               <FormLabel>Bemerkungen</FormLabel>
               <FormControl>
-                <Textarea
-                  placeholder="Fügen Sie hier Bemerkungen zum Fahrzeug hinzu..."
-                  className="resize-none"
-                  {...field}
-                />
+                <Textarea placeholder="Besonderheiten oder Hinweise zum Fahrzeug" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-                
+
         <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={onCancel}>
             Abbrechen
@@ -329,5 +231,3 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
     </Form>
   );
 }
-
-    
