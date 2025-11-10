@@ -72,9 +72,11 @@ export default function Home() {
 
   const handleSaveVehicle = (vehicleData: Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>, existingVehicle?: Vehicle) => {
     if (existingVehicle) {
+      // Pass only the changed data to updateVehicle for merging
       updateVehicle(existingVehicle.id, vehicleData);
     } else {
-      addVehicle(vehicleData as Vehicle);
+      // addVehicle handles creation of a full new vehicle object
+      addVehicle(vehicleData);
     }
     setIsFormOpen(false);
     setEditingVehicle(null);
@@ -86,6 +88,8 @@ export default function Home() {
   };
 
   const handleSaveRemark = (vehicleId: string, remarks: string) => {
+    // Only pass the 'remarks' field to be updated.
+    // The updateVehicle function will handle adding the timestamp.
     updateVehicle(vehicleId, { remarks });
     setIsRemarkFormOpen(false);
     setEditingRemarkVehicle(null);

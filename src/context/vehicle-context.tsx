@@ -66,6 +66,7 @@ export const VehicleProvider = ({ children }: { children: React.ReactNode }) => 
         ...updatedData,
         updatedAt: new Date().toISOString(),
       };
+      // Use updateDocumentNonBlocking which performs a merge/update, not an overwrite.
       updateDocumentNonBlocking(vehicleDocRef, dataWithTimestamp);
     },
     [firestore]
