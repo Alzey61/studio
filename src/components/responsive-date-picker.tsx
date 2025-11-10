@@ -63,6 +63,7 @@ export function ResponsiveDatePicker({ field }: ResponsiveDatePickerProps) {
             onSelect={handleSelect}
             initialFocus
             locale={de}
+            numberOfMonths={12}
           />
         </DialogContent>
       </Dialog>
