@@ -33,12 +33,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Vehicle } from "@/lib/types";
-import { vehicleTypes } from "@/lib/types";
+import { vehicleTypes, locations } from "@/lib/types";
 import { Textarea } from "./ui/textarea";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name muss mindestens 2 Zeichen lang sein." }),
   type: z.enum(vehicleTypes, { required_error: "Bitte wählen Sie einen Fahrzeugtyp aus." }),
+  location: z.enum(locations, { required_error: "Bitte wählen Sie einen Standort aus." }),
   licensePlate: z.string().min(2, { message: "Kennzeichen muss mindestens 2 Zeichen lang sein." }),
   tuv: z.date({ required_error: "TÜV-Datum ist erforderlich." }),
   service: z.date({ required_error: "Service-Datum ist erforderlich." }),
@@ -60,6 +61,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
     defaultValues: {
       name: vehicle?.name || "",
       type: vehicle?.type,
+      location: vehicle?.location,
       licensePlate: vehicle?.licensePlate || "",
       tuv: vehicle ? parseISO(vehicle.tuv) : new Date(),
       service: vehicle ? parseISO(vehicle.service) : new Date(),
@@ -72,6 +74,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
     const vehicleData: VehicleFormData = {
       name: values.name,
       type: values.type,
+      location: values.location,
       licensePlate: values.licensePlate,
       tuv: values.tuv.toISOString(),
       service: values.service.toISOString(),
@@ -97,30 +100,56 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="type"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Fahrzeugtyp</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Wählen Sie einen Fahrzeugtyp" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {vehicleTypes.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+            control={form.control}
+            name="type"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Fahrzeugtyp</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Wählen Sie einen Fahrzeugtyp" />
+                    </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                    {vehicleTypes.map((type) => (
+                        <SelectItem key={type} value={type}>
+                        {type}
+                        </SelectItem>
+                    ))}
+                    </SelectContent>
+                </Select>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+            control={form.control}
+            name="location"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Standort</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Wählen Sie einen Standort" />
+                    </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                    {locations.map((location) => (
+                        <SelectItem key={location} value={location}>
+                        {location}
+                        </SelectItem>
+                    ))}
+                    </SelectContent>
+                </Select>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+        </div>
 
         <FormField
           control={form.control}

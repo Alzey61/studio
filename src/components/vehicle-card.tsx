@@ -15,6 +15,7 @@ import {
   Edit,
   Construction,
   MessageSquare,
+  MapPin,
 } from 'lucide-react';
 import * as React from 'react';
 
@@ -119,6 +120,10 @@ export function VehicleCard({ vehicle, canEdit, onEdit, onDelete, onEditRemark }
         <div className="flex-1">
           <CardTitle className="text-xl font-bold">{vehicle.name}</CardTitle>
           <CardDescription>{vehicle.type} - <span className="font-mono text-xs">{vehicle.licensePlate}</span></CardDescription>
+           <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+            <MapPin className="h-4 w-4" />
+            <span>{vehicle.location}</span>
+          </div>
         </div>
         {canEdit && (
           <div onClick={stopPropagation}>

@@ -2,6 +2,9 @@ export const vehicleTypes = ["RTW", "NEF", "NKTW", "KTW"] as const;
 
 export type VehicleType = (typeof vehicleTypes)[number];
 
+export const locations = ["Norden", "Aurich", "Nesse", "Spetzerfehn", "Pewsum", "Baltrum", "Juist", "Moordorf"] as const;
+export type Location = (typeof locations)[number];
+
 export const defectCategories = ["vehicle", "superstructure"] as const;
 export type DefectCategory = (typeof defectCategories)[number];
 
@@ -33,6 +36,7 @@ export type Vehicle = {
   name: string;
   type: VehicleType;
   licensePlate: string;
+  location: Location;
   tuv: string; // ISO date string
   service: string; // ISO date string
   tires: string; // ISO date string

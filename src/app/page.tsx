@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Siren, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-import type { Vehicle, UserProfile } from '@/lib/types';
+import type { Vehicle, UserProfile, Location } from '@/lib/types';
 import { useVehicles } from '@/context/vehicle-context';
 import { Input } from '@/components/ui/input';
 import { VehicleCard } from '@/components/vehicle-card';
@@ -22,6 +22,7 @@ import { isOperational } from '@/lib/utils';
 import { useUser } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Header } from '@/components/header';
+import { LocationSummary } from '@/components/location-summary';
 
 export type StatusFilter =
   | 'all'
@@ -49,6 +50,7 @@ export default function Home() {
   const [isRemarkFormOpen, setIsRemarkFormOpen] = React.useState(false);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>('all');
+  const [locationFilter, setLocationFilter] = React.useState<Location | 'all'>('all');
   
   React.useEffect(() => {
     if (!isUserLoading && !user) {
@@ -72,10 +74,8 @@ export default function Home() {
 
   const handleSaveVehicle = (vehicleData: Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>, existingVehicle?: Vehicle) => {
     if (existingVehicle) {
-      // Pass only the changed data to updateVehicle for merging
       updateVehicle(existingVehicle.id, vehicleData);
     } else {
-      // addVehicle handles creation of a full new vehicle object
       addVehicle(vehicleData);
     }
     setIsFormOpen(false);
@@ -88,8 +88,6 @@ export default function Home() {
   };
 
   const handleSaveRemark = (vehicleId: string, remarks: string) => {
-    // Only pass the 'remarks' field to be updated.
-    // The updateVehicle function will handle adding the timestamp.
     updateVehicle(vehicleId, { remarks });
     setIsRemarkFormOpen(false);
     setEditingRemarkVehicle(null);
@@ -99,6 +97,10 @@ export default function Home() {
     .filter((vehicle) =>
       vehicle.name.toLowerCase().includes(searchTerm.toLowerCase())
     )
+     .filter((vehicle) => {
+      if (locationFilter === 'all') return true;
+      return vehicle.location === locationFilter;
+    })
     .filter((vehicle) => {
       if (statusFilter === 'all') return true;
       if (statusFilter === 'operational') return isOperational(vehicle);
@@ -150,6 +152,11 @@ export default function Home() {
           vehicles={vehicles || []}
           activeFilter={statusFilter}
           onFilterChange={setStatusFilter}
+        />
+        <LocationSummary
+          vehicles={vehicles || []}
+          activeFilter={locationFilter}
+          onFilterChange={setLocationFilter}
         />
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
