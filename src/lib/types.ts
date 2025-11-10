@@ -1,6 +1,7 @@
 
 
-export const vehicleTypes = ["RTW", "NEF", "NKTW", "KTW"] as const;
+
+export const vehicleTypes = ["RTW", "NEF", "NKTW", "KTW", "Ersatzfahrzeug", "Sonstiges"] as const;
 
 export type VehicleType = (typeof vehicleTypes)[number];
 
