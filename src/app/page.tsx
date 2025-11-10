@@ -30,7 +30,9 @@ export type StatusFilter =
   | 'operational'
   | 'non-operational'
   | 'vehicle-defects'
-  | 'superstructure-defects';
+  | 'superstructure-defects'
+  | 'replacement'
+  | 'other';
 
 export default function Home() {
   const { user, isUserLoading } = useUser();
@@ -108,6 +110,8 @@ export default function Home() {
       if (statusFilter === 'all') return true;
       if (statusFilter === 'operational') return isOperational(vehicle);
       if (statusFilter === 'non-operational') return !isOperational(vehicle);
+      if (statusFilter === 'replacement') return vehicle.type === 'Ersatzfahrzeug';
+      if (statusFilter === 'other') return vehicle.type === 'Sonstiges';
       if (statusFilter === 'vehicle-defects') {
         return vehicle.defects.some(
           (d) => !d.isResolved && d.category === 'vehicle'
