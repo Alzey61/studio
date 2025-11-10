@@ -12,6 +12,7 @@ import {
   signInWithPopup,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { useUser, useFirebaseApp, useFirestore, setDocumentNonBlocking } from '@/firebase';
@@ -34,13 +35,28 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.' }),
   password: z.string().min(6, { message: 'Das Passwort muss mindestens 6 Zeichen lang sein.' }),
 });
 
+const passwordResetSchema = z.object({
+    email: z.string().email({ message: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.' }),
+});
+
 type UserFormValues = z.infer<typeof formSchema>;
+type PasswordResetFormValues = z.infer<typeof passwordResetSchema>;
 
 const handleUserSetup = async (
   firestore: any,
@@ -75,8 +91,10 @@ const handleUserSetup = async (
 
 function AuthForm({
   isRegister = false,
+  onForgotPassword,
 }: {
   isRegister?: boolean;
+  onForgotPassword: () => void;
 }) {
   const firebaseApp = useFirebaseApp();
   const firestore = useFirestore();
@@ -148,6 +166,18 @@ function AuthForm({
             </FormItem>
           )}
         />
+        {!isRegister && (
+            <div className="text-right">
+                <Button
+                    type="button"
+                    variant="link"
+                    className="p-0 h-auto text-xs"
+                    onClick={onForgotPassword}
+                >
+                    Passwort vergessen?
+                </Button>
+            </div>
+        )}
         <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading ? (
              'Bitte warten...'
@@ -168,6 +198,76 @@ function AuthForm({
   );
 }
 
+function PasswordResetDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+    const firebaseApp = useFirebaseApp();
+    const { toast } = useToast();
+    const [isLoading, setIsLoading] = React.useState(false);
+    const form = useForm<PasswordResetFormValues>({
+        resolver: zodResolver(passwordResetSchema),
+        defaultValues: { email: '' },
+    });
+
+    const onSubmit = async (data: PasswordResetFormValues) => {
+        setIsLoading(true);
+        const auth = getAuth(firebaseApp);
+        try {
+            await sendPasswordResetEmail(auth, data.email);
+            toast({
+                title: 'E-Mail gesendet',
+                description: 'Wir haben Ihnen einen Link zum Zurücksetzen Ihres Passworts gesendet. Bitte überprüfen Sie Ihren Posteingang.',
+            });
+            onOpenChange(false);
+            form.reset();
+        } catch (error: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Fehler',
+                description: error.message || 'Das Zurücksetzen des Passworts ist fehlgeschlagen.',
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <AlertDialog open={open} onOpenChange={onOpenChange}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Passwort zurücksetzen</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Geben Sie Ihre E-Mail-Adresse ein, um einen Link zum Zurücksetzen Ihres Passworts zu erhalten.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <FormField
+                            control={form.control}
+                            name="email"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Email</FormLabel>
+                                    <FormControl>
+                                        <Input type="email" placeholder="ihre@email.de" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <AlertDialogFooter>
+                            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
+                                Abbrechen
+                            </Button>
+                            <Button type="submit" disabled={isLoading}>
+                                {isLoading ? 'Senden...' : 'Link senden'}
+                            </Button>
+                        </AlertDialogFooter>
+                    </form>
+                </Form>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
+}
+
 
 export default function LoginPage() {
   const firebaseApp = useFirebaseApp();
@@ -175,6 +275,8 @@ export default function LoginPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
+  const [isPasswordResetOpen, setIsPasswordResetOpen] = React.useState(false);
+
 
   const handleGoogleSignIn = async () => {
     const auth = getAuth(firebaseApp);
@@ -225,10 +327,10 @@ export default function LoginPage() {
               <TabsTrigger value="register">Registrieren</TabsTrigger>
             </TabsList>
             <TabsContent value="login" className="pt-4">
-               <AuthForm />
+               <AuthForm onForgotPassword={() => setIsPasswordResetOpen(true)} />
             </TabsContent>
             <TabsContent value="register" className="pt-4">
-               <AuthForm isRegister />
+               <AuthForm isRegister onForgotPassword={() => setIsPasswordResetOpen(true)} />
             </TabsContent>
           </Tabs>
 
@@ -254,6 +356,9 @@ export default function LoginPage() {
 
         </CardContent>
       </Card>
+      <PasswordResetDialog open={isPasswordResetOpen} onOpenChange={setIsPasswordResetOpen} />
     </div>
   );
 }
+
+    
