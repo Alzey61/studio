@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { de } from 'date-fns/locale';
 import { parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import React from 'react';
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,19 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       remarks: vehicle?.remarks || "",
     },
   });
+
+  React.useEffect(() => {
+    form.reset({
+      name: vehicle?.name || "",
+      type: vehicle?.type,
+      location: vehicle?.location,
+      licensePlate: vehicle?.licensePlate || "",
+      tuv: vehicle ? parseISO(vehicle.tuv) : new Date(),
+      service: vehicle ? parseISO(vehicle.service) : new Date(),
+      tires: vehicle ? parseISO(vehicle.tires) : new Date(),
+      remarks: vehicle?.remarks || "",
+    });
+  }, [vehicle, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const vehicleData: VehicleFormData = {
@@ -304,7 +318,6 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
             </FormItem>
           )}
         />
-        
                 
         <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="outline" onClick={onCancel}>
