@@ -54,6 +54,7 @@ type VehicleCardProps = {
   canEdit: boolean;
   onEdit: (vehicle: Vehicle) => void;
   onDelete: (vehicleId: string) => void;
+  onEditRemark: (vehicle: Vehicle) => void;
 };
 
 const getStatus = (dateString: string) => {
@@ -76,7 +77,7 @@ const getStatus = (dateString: string) => {
   return { Icon: CheckCircle, color: 'text-green-500', label: 'In Ordnung' };
 };
 
-export function VehicleCard({ vehicle, canEdit, onEdit, onDelete }: VehicleCardProps) {
+export function VehicleCard({ vehicle, canEdit, onEdit, onDelete, onEditRemark }: VehicleCardProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
 
   const { placeholderImages } = placeholderData;
@@ -177,15 +178,28 @@ export function VehicleCard({ vehicle, canEdit, onEdit, onDelete }: VehicleCardP
               })}
             </div>
           </div>
-          {vehicle.remarks && (
+          {(vehicle.remarks || canEdit) && (
             <div className="border-t pt-4">
-              <h4 className="mb-2 flex items-center gap-2 font-semibold">
-                <MessageSquare className="h-4 w-4" />
-                Bemerkungen
-              </h4>
-              <p className="text-sm text-muted-foreground italic">
-                "{vehicle.remarks}"
-              </p>
+              <div className="flex items-center justify-between">
+                <h4 className="mb-2 flex items-center gap-2 font-semibold">
+                  <MessageSquare className="h-4 w-4" />
+                  Bemerkungen
+                </h4>
+                {canEdit && (
+                   <div onClick={stopPropagation}>
+                     <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onEditRemark(vehicle)}>
+                        <Edit className="h-4 w-4 text-muted-foreground" />
+                     </Button>
+                   </div>
+                )}
+              </div>
+              {vehicle.remarks ? (
+                <p className="text-sm text-muted-foreground italic">
+                  "{vehicle.remarks}"
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground/70">Keine Bemerkungen vorhanden.</p>
+              )}
             </div>
           )}
         </div>

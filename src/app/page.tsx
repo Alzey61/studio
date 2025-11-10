@@ -10,6 +10,7 @@ import { useVehicles } from '@/context/vehicle-context';
 import { Input } from '@/components/ui/input';
 import { VehicleCard } from '@/components/vehicle-card';
 import { VehicleForm } from '@/components/vehicle-form';
+import { RemarkForm } from '@/components/remark-form';
 import { VehicleSummary } from '@/components/vehicle-summary';
 import {
   Dialog,
@@ -18,9 +19,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { isOperational } from '@/lib/utils';
-import { useUser, useDoc, useMemoFirebase, useFirestore } from '@/firebase';
+import { useUser } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
-import { doc } from 'firebase/firestore';
 import { Header } from '@/components/header';
 
 export type StatusFilter =
@@ -44,7 +44,9 @@ export default function Home() {
   const [editingVehicle, setEditingVehicle] = React.useState<Vehicle | null>(
     null
   );
+  const [editingRemarkVehicle, setEditingRemarkVehicle] = React.useState<Vehicle | null>(null);
   const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [isRemarkFormOpen, setIsRemarkFormOpen] = React.useState(false);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>('all');
   
@@ -76,6 +78,17 @@ export default function Home() {
     }
     setIsFormOpen(false);
     setEditingVehicle(null);
+  };
+
+  const handleEditRemark = (vehicle: Vehicle) => {
+    setEditingRemarkVehicle(vehicle);
+    setIsRemarkFormOpen(true);
+  };
+
+  const handleSaveRemark = (vehicleId: string, remarks: string) => {
+    updateVehicle(vehicleId, { remarks });
+    setIsRemarkFormOpen(false);
+    setEditingRemarkVehicle(null);
   };
 
   const filteredVehicles = (vehicles || [])
@@ -120,7 +133,6 @@ export default function Home() {
     );
   }
 
-  // A user must be logged in to see the main content.
   if (!user) {
       return null;
   }
@@ -156,6 +168,7 @@ export default function Home() {
                 canEdit={!!user}
                 onEdit={handleEditVehicle}
                 onDelete={handleDeleteVehicle}
+                onEditRemark={handleEditRemark}
               />
             </Link>
           ))}
@@ -175,6 +188,19 @@ export default function Home() {
             vehicle={editingVehicle}
             onSave={handleSaveVehicle}
             onCancel={() => setIsFormOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isRemarkFormOpen} onOpenChange={setIsRemarkFormOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Bemerkung bearbeiten</DialogTitle>
+          </DialogHeader>
+          <RemarkForm
+            vehicle={editingRemarkVehicle}
+            onSave={handleSaveRemark}
+            onCancel={() => setIsRemarkFormOpen(false)}
           />
         </DialogContent>
       </Dialog>
