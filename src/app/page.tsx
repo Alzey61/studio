@@ -23,6 +23,7 @@ import { useUser } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Header } from '@/components/header';
 import { LocationSummary } from '@/components/location-summary';
+import { Button } from '@/components/ui/button';
 
 export type StatusFilter =
   | 'all'
@@ -51,6 +52,8 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>('all');
   const [locationFilter, setLocationFilter] = React.useState<Location | 'all'>('all');
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const vehiclesPerPage = 10;
   
   React.useEffect(() => {
     if (!isUserLoading && !user) {
@@ -119,6 +122,23 @@ export default function Home() {
     })
     .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
 
+  // Pagination logic
+  const indexOfLastVehicle = currentPage * vehiclesPerPage;
+  const indexOfFirstVehicle = indexOfLastVehicle - vehiclesPerPage;
+  const currentVehicles = filteredAndSortedVehicles.slice(
+    indexOfFirstVehicle,
+    indexOfLastVehicle
+  );
+  const totalPages = Math.ceil(filteredAndSortedVehicles.length / vehiclesPerPage);
+
+  React.useEffect(() => {
+    // Reset to page 1 if filters change and current page is out of bounds
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(1);
+    }
+  }, [filteredAndSortedVehicles.length, totalPages, currentPage]);
+
+
   if (isUserLoading || areVehiclesLoading) {
     return (
       <div className="flex min-h-screen w-full flex-col">
@@ -169,7 +189,7 @@ export default function Home() {
           />
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredAndSortedVehicles.map((vehicle) => (
+          {currentVehicles.map((vehicle) => (
             <Link
               href={`/vehicles/${vehicle.id}`}
               key={vehicle.id}
@@ -185,6 +205,25 @@ export default function Home() {
             </Link>
           ))}
         </div>
+        {totalPages > 1 && (
+            <div className="flex justify-center items-center gap-4 mt-8">
+                <Button
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    disabled={currentPage === 1}
+                >
+                    Vorherige
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                    Seite {currentPage} von {totalPages}
+                </span>
+                <Button
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    disabled={currentPage === totalPages}
+                >
+                    Nächste
+                </Button>
+            </div>
+        )}
       </main>
 
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
