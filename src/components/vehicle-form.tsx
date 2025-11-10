@@ -150,7 +150,7 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
                     <FormControl>
                     <SelectTrigger>
                         <SelectValue placeholder="Wählen Sie einen Standort" />
-                    </Trigger>
+                    </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                     {locations.map((location) => (
@@ -329,3 +329,5 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
     </Form>
   );
 }
+
+    
