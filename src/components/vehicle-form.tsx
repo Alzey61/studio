@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -48,7 +49,17 @@ const formSchema = z.object({
   remarks: z.string().optional(),
 });
 
-type VehicleFormData = Omit<Vehicle, 'id' | 'defects' | 'updatedAt' | 'isReplacement'> & { isReplacement: boolean };
+type VehicleFormData = {
+    name: string;
+    type: (typeof vehicleTypes)[number];
+    location: (typeof locations)[number];
+    licensePlate: string;
+    tuv: string;
+    service: string;
+    tires: string;
+    remarks: string;
+    isReplacement: boolean;
+};
 
 type VehicleFormProps = {
   vehicle: Vehicle | null;
@@ -57,7 +68,7 @@ type VehicleFormProps = {
 };
 
 export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
+    const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: vehicle?.name || "",
