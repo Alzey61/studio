@@ -1,8 +1,9 @@
+
 export const vehicleTypes = ["RTW", "NEF", "NKTW", "KTW"] as const;
 
 export type VehicleType = (typeof vehicleTypes)[number];
 
-export const locations = ["Norden", "Aurich", "Nesse", "Spetzerfehn", "Pewsum", "Baltrum", "Juist", "Moordorf"] as const;
+export const locations = ["Aurich", "Baltrum", "Juist", "Moordorf", "Nesse", "Norden", "Pewsum", "Spetzerfehn"] as const;
 export type Location = (typeof locations)[number];
 
 export const defectCategories = ["vehicle", "superstructure"] as const;
