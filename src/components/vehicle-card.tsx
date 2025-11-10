@@ -16,7 +16,6 @@ import {
   Construction,
   MessageSquare,
   MapPin,
-  Replace,
 } from 'lucide-react';
 import * as React from 'react';
 
@@ -125,12 +124,6 @@ export function VehicleCard({ vehicle, canEdit, onEdit, onDelete, onEditRemark }
             <MapPin className="h-4 w-4" />
             <span>{vehicle.location}</span>
           </div>
-          {vehicle.isReplacement && (
-             <Badge variant="outline" className="mt-2 gap-1.5 pl-1.5 text-blue-500 border-blue-500/50">
-              <Replace className="h-3.5 w-3.5" />
-              Ersatzfahrzeug
-            </Badge>
-          )}
         </div>
         {canEdit && (
           <div onClick={stopPropagation}>

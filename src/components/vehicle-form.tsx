@@ -49,17 +49,7 @@ const formSchema = z.object({
   remarks: z.string().optional(),
 });
 
-type VehicleFormData = {
-    name: string;
-    type: (typeof vehicleTypes)[number];
-    location: (typeof locations)[number];
-    licensePlate: string;
-    tuv: string;
-    service: string;
-    tires: string;
-    remarks: string;
-    isReplacement: boolean;
-};
+type VehicleFormData = Omit<Vehicle, 'id' | 'defects' | 'updatedAt'>;
 
 type VehicleFormProps = {
   vehicle: Vehicle | null;
@@ -68,7 +58,7 @@ type VehicleFormProps = {
 };
 
 export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
-    const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: vehicle?.name || "",
@@ -105,7 +95,6 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       service: values.service.toISOString(),
       tires: values.tires.toISOString(),
       remarks: values.remarks || "",
-      isReplacement: values.type === "Ersatzfahrzeug",
     };
     onSave(vehicleData);
   }
