@@ -4,7 +4,7 @@
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import React from 'react';
 
 import { Button } from "@/components/ui/button";
@@ -27,16 +27,15 @@ import {
 import type { Vehicle } from "@/lib/types";
 import { vehicleTypes, locations } from "@/lib/types";
 import { Textarea } from "./ui/textarea";
-import { ResponsiveDatePicker } from "./responsive-date-picker";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name muss mindestens 2 Zeichen lang sein." }),
   type: z.enum(vehicleTypes, { required_error: "Bitte wählen Sie einen Fahrzeugtyp aus." }),
   location: z.enum(locations, { required_error: "Bitte wählen Sie einen Standort aus." }),
   licensePlate: z.string().min(2, { message: "Kennzeichen muss mindestens 2 Zeichen lang sein." }),
-  tuv: z.date({ required_error: "TÜV-Datum ist erforderlich." }),
-  service: z.date({ required_error: "Service-Datum ist erforderlich." }),
-  tires: z.date({ required_error: "Reifenwechseldatum ist erforderlich." }),
+  tuv: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Gültiges Datum erforderlich" }),
+  service: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Gültiges Datum erforderlich" }),
+  tires: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Gültiges Datum erforderlich" }),
   remarks: z.string().optional(),
 });
 
@@ -48,6 +47,13 @@ type VehicleFormProps = {
   onCancel: () => void;
 };
 
+// Helper to format a date object or ISO string into 'yyyy-MM-dd'
+const formatDateForInput = (date: Date | string | undefined): string => {
+  if (!date) return format(new Date(), 'yyyy-MM-dd');
+  const dateObj = typeof date === 'string' ? parseISO(date) : date;
+  return format(dateObj, 'yyyy-MM-dd');
+};
+
 export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -56,9 +62,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       type: vehicle?.type,
       location: vehicle?.location,
       licensePlate: vehicle?.licensePlate || "",
-      tuv: vehicle ? parseISO(vehicle.tuv) : new Date(),
-      service: vehicle ? parseISO(vehicle.service) : new Date(),
-      tires: vehicle ? parseISO(vehicle.tires) : new Date(),
+      tuv: formatDateForInput(vehicle?.tuv),
+      service: formatDateForInput(vehicle?.service),
+      tires: formatDateForInput(vehicle?.tires),
       remarks: vehicle?.remarks || "",
     },
   });
@@ -69,9 +75,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       type: vehicle?.type,
       location: vehicle?.location,
       licensePlate: vehicle?.licensePlate || "",
-      tuv: vehicle ? parseISO(vehicle.tuv) : new Date(),
-      service: vehicle ? parseISO(vehicle.service) : new Date(),
-      tires: vehicle ? parseISO(vehicle.tires) : new Date(),
+      tuv: formatDateForInput(vehicle?.tuv),
+      service: formatDateForInput(vehicle?.service),
+      tires: formatDateForInput(vehicle?.tires),
       remarks: vehicle?.remarks || "",
     });
   }, [vehicle, form]);
@@ -82,9 +88,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
       type: values.type,
       location: values.location,
       licensePlate: values.licensePlate,
-      tuv: values.tuv.toISOString(),
-      service: values.service.toISOString(),
-      tires: values.tires.toISOString(),
+      tuv: new Date(values.tuv).toISOString(),
+      service: new Date(values.service).toISOString(),
+      tires: new Date(values.tires).toISOString(),
       remarks: values.remarks || "",
     };
     onSave(vehicleData);
@@ -178,7 +184,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>TÜV</FormLabel>
-                <ResponsiveDatePicker field={field} />
+                 <FormControl>
+                    <Input type="date" {...field} />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
@@ -189,7 +197,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>Service</FormLabel>
-                <ResponsiveDatePicker field={field} />
+                <FormControl>
+                    <Input type="date" {...field} />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
@@ -200,7 +210,9 @@ export function VehicleForm({ vehicle, onSave, onCancel }: VehicleFormProps) {
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>Reifen</FormLabel>
-                <ResponsiveDatePicker field={field} />
+                <FormControl>
+                    <Input type="date" {...field} />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
